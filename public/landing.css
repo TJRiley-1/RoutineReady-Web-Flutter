@@ -1115,7 +1115,11 @@
     grid-template-columns: 1fr;
     gap: 2.5rem;
   }
-  .landing-page .login-card { justify-self: stretch; max-width: none; }
+  .landing-page .login-card {
+    justify-self: center;
+    width: 100%;
+    max-width: 420px;
+  }
 
   /* 16px inputs stop iOS Safari zooming the page on focus */
   .landing-page .form-group input,
