@@ -16,7 +16,7 @@
 
   <!-- ── NAV ── -->
   <nav class="lp-nav">
-    <a href="#" class="nav-logo" onclick="event.preventDefault();window.scrollTo({top:0,behavior:'smooth'})">
+    <a href="#" class="nav-logo" onclick="event.preventDefault();window.scrollTo({top:0,behavior:window.__rrScroll||'smooth'})">
       <div class="logo-mark">
         <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><polyline points="10,6 10,10 13,12"/></svg>
       </div>
@@ -31,6 +31,9 @@
     <div class="nav-cta">
       <button class="btn-ghost" id="nav-signin-btn">Sign in</button>
       <button class="btn-primary" id="nav-trial-btn">Start free</button>
+      <button class="nav-menu-btn" id="nav-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </nav>
 
@@ -136,13 +139,13 @@
   </section>
 
 
-  <!-- ── QUOTES ── -->
-  <section id="quotes" class="lp-section lp-quotes">
+  <!-- ── QUOTES ── (hidden until real testimonials exist in Sanity) -->
+  <section id="quotes" class="lp-section lp-quotes" hidden>
     <div class="section-inner">
       <div class="quotes-header reveal">
         <div class="section-eyebrow" id="quotes-eyebrow">What teachers say</div>
         <h2 class="section-heading" id="quotes-heading">Making a real difference, every day</h2>
-        <p class="section-subtext" style="margin:0 auto" id="quotes-subtext">Placeholder testimonials — replace with real quotes from pilot schools before launch.</p>
+        <p class="section-subtext" style="margin:0 auto" id="quotes-subtext">Real feedback from classrooms using Routine Ready every day.</p>
       </div>
       <div class="quotes-grid" id="quotes-grid">
         <!-- Filled by JS -->
@@ -151,8 +154,8 @@
   </section>
 
 
-  <!-- ── SCHOOL LOGOS ── -->
-  <section id="logos" class="lp-logos">
+  <!-- ── SCHOOL LOGOS ── (hidden until real school logos exist in Sanity) -->
+  <section id="logos" class="lp-logos" hidden>
     <div class="section-inner">
       <div class="logos-header reveal">
         <p class="logos-label" id="logos-label">Trusted by schools across the UK</p>
@@ -227,7 +230,7 @@
   <!-- ── FOOTER ── -->
   <footer class="lp-footer">
     <div class="footer-logo">Routine <span>Ready</span> &middot; <span id="footer-tagline">Visual Schedules</span></div>
-    <div class="footer-text" id="footer-copyright">© 2025 Routine Ready · For UK Primary Schools · info@routineready.co.uk</div>
+    <div class="footer-text" id="footer-copyright">© 2026 Routine Ready · For UK Primary Schools · info@routineready.co.uk</div>
   </footer>
 
 </div>
@@ -247,6 +250,11 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 // ── Detect Sanity Studio preview ──
 const isStudioPreview = window.parent !== window
+
+// ── Reduced motion: honour the OS setting for all scripted scrolling ──
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth'
+window.__rrScroll = scrollBehavior
 
 // ── Sanity client with stega encoding for click-to-edit ──
 const sanityClient = createClient({
@@ -409,17 +417,36 @@ function renderPricing(plans) {
           </div>
         `).join('')}
       </div>
-      <button class="pricing-cta ${plan.ctaStyle === 'solid' ? 'solid' : 'outline'}" onclick="${plan.ctaStyle === 'solid' ? "document.getElementById('contact').scrollIntoView({behavior:'smooth'})" : "location.href='/app?mode=signup'"}">${esc(plan.ctaText)}</button>
+      <button class="pricing-cta ${plan.ctaStyle === 'solid' ? 'solid' : 'outline'}" onclick="${plan.ctaStyle === 'solid' ? "document.getElementById('contact').scrollIntoView({behavior:window.__rrScroll||'smooth'})" : "location.href='/app?mode=signup'"}">${esc(plan.ctaText)}</button>
       ${plan.note ? `<p class="pricing-note">${esc(plan.note)}</p>` : ''}
     </div>
   `).join('')
 }
 
-// Render with fallback content immediately
-renderQuotes(fallback.quotes.items)
-renderLogos(fallback.logos.items)
+// ── Placeholder gate ──
+// The quotes and logos sections stay hidden until Sanity holds real content
+// (they shipped with placeholder copy visible to real visitors). In Studio
+// preview they always render so the content remains click-to-editable.
+const PLACEHOLDER_RE = /placeholder|school logo|teacher name|senco name|head name/i
+function hasRealItems(items, fields) {
+  if (!Array.isArray(items) || items.length === 0) return false
+  return !items.some((it) => fields.some((f) => PLACEHOLDER_RE.test(it?.[f] || '')))
+}
+function showSection(id) {
+  const el = document.getElementById(id)
+  if (el) el.hidden = false
+}
+
+// Render with fallback content immediately (quotes/logos stay hidden — no
+// fallback render; they only appear once Sanity provides real content)
 renderSteps(fallback.howItWorks.steps)
 renderPricing(fallback.pricing.plans)
+if (isStudioPreview) {
+  renderQuotes(fallback.quotes.items)
+  renderLogos(fallback.logos.items)
+  showSection('quotes')
+  showSection('logos')
+}
 
 
 // ══════════════════════════════════════════════════════════════
@@ -471,15 +498,25 @@ sanityClient.fetch(QUERY).then((c) => {
   setText('mockup-end', c.mockup?.endTime)
   setText('mockup-caption', c.mockup?.caption)
 
-  // Quotes
+  // Quotes — only shown once real (non-placeholder) testimonials exist
   setText('quotes-eyebrow', c.quotes?.eyebrow)
   setText('quotes-heading', c.quotes?.heading)
   setText('quotes-subtext', c.quotes?.subtext)
-  if (c.quotes?.items) renderQuotes(c.quotes.items)
+  if (c.quotes?.items) {
+    if (isStudioPreview || hasRealItems(c.quotes.items, ['text', 'name'])) {
+      renderQuotes(c.quotes.items)
+      showSection('quotes')
+    }
+  }
 
-  // Logos
+  // Logos — only shown once real school logos exist
   setText('logos-label', c.logos?.label)
-  if (c.logos?.items) renderLogos(c.logos.items)
+  if (c.logos?.items) {
+    if (isStudioPreview || hasRealItems(c.logos.items, ['name'])) {
+      renderLogos(c.logos.items)
+      showSection('logos')
+    }
+  }
 
   // How it works
   setText('how-eyebrow', c.howItWorks?.eyebrow)
@@ -621,7 +658,21 @@ document.getElementById('contact-form').addEventListener('submit', async (e) => 
 //  NAV BUTTONS
 // ══════════════════════════════════════════════════════════════
 document.getElementById('nav-signin-btn').addEventListener('click', () => {
-  document.getElementById('login-card').scrollIntoView({ behavior: 'smooth' })
+  document.getElementById('login-card').scrollIntoView({ behavior: scrollBehavior })
+})
+
+// Mobile menu toggle
+const menuBtn = document.getElementById('nav-menu-btn')
+const navLinks = document.getElementById('nav-links')
+menuBtn.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open')
+  menuBtn.setAttribute('aria-expanded', String(open))
+})
+navLinks.addEventListener('click', (e) => {
+  if (e.target.closest('a')) {
+    navLinks.classList.remove('open')
+    menuBtn.setAttribute('aria-expanded', 'false')
+  }
 })
 
 document.getElementById('nav-trial-btn').addEventListener('click', () => {

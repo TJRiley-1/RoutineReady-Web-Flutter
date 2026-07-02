@@ -133,6 +133,26 @@
 }
 .landing-page .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
 
+/* Hamburger — hidden on desktop, replaces the inline nav links on mobile */
+.landing-page .nav-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 6px;
+}
+.landing-page .nav-menu-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--lp-dark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  display: block;
+}
+.landing-page .nav-menu-btn:hover { background: var(--teal-faint); }
+
 /* ─── HERO ─── */
 .landing-page .lp-hero {
   min-height: calc(100vh - 64px);
@@ -1122,5 +1142,49 @@
   .landing-page .pricing-grid { grid-template-columns: 1fr; max-width: 480px; }
   .landing-page .lp-section { padding: 3.5rem 1.5rem; }
   .landing-page .lp-nav { padding: 0 1.5rem; }
-  .landing-page .nav-links { display: none; }
+  .landing-page .nav-menu-btn { display: block; }
+  .landing-page .nav-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--lp-border);
+    box-shadow: 0 12px 24px rgba(28, 43, 42, 0.08);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.5rem 0;
+  }
+  .landing-page .nav-links.open { display: flex; }
+  .landing-page .nav-links a {
+    display: block;
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* ─── REDUCED MOTION ───
+   The brand promise is calm and predictable; when the OS asks for reduced
+   motion, everything arrives already settled. Scripted scrolling is handled
+   in JS via the same media query. */
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .fade-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .landing-page .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .landing-page *,
+  .landing-page *::before,
+  .landing-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
