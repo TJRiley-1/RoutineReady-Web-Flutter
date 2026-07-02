@@ -12,7 +12,6 @@ import '../../utils/time_utils.dart';
 import '../../widgets/admin/onboarding_tour.dart';
 import '../../widgets/admin/save_pill.dart';
 import '../../widgets/common/skeleton.dart';
-import '../paywall/paywall_screen.dart';
 import 'timeline_editor.dart';
 import 'template_manager.dart';
 import 'display_settings_modal.dart';
@@ -263,33 +262,19 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                           const Icon(LucideIcons.sparkles,
                               color: AppColors.brandPrimary, size: 18),
                           const SizedBox(width: AppSpace.x2),
+                          // Subscriptions are set up manually by RoutineReady
+                          // (staff admin toggles the classroom) — no in-app
+                          // purchase flow.
                           const Expanded(
                             child: Text(
-                              'Free plan — 5 tasks, preset themes only, no saving. Upgrade for full features!',
+                              'Free plan — 5 tasks, preset themes only, no saving. '
+                              'For full classroom access, contact info@routineready.co.uk.',
                               style: TextStyle(
                                 color: AppColors.brandPrimary,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 13,
                               ),
                             ),
-                          ),
-                          OutlinedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const PaywallScreen(),
-                                ),
-                              );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.brandPrimary,
-                              side: const BorderSide(
-                                  color: AppColors.brandPrimary),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpace.x4),
-                            ),
-                            child: const Text('Upgrade'),
                           ),
                         ],
                       ),
