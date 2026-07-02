@@ -591,9 +591,10 @@
   font-weight: 600;
   line-height: 0.9;
   color: var(--teal-mid);
-  transition: color var(--dur-hover) var(--ease-reveal);
+  transition: color 0.35s var(--ease-reveal);
 }
-.landing-page .step-row:hover .step-number { color: var(--teal); }
+.landing-page .step-row:hover .step-number,
+.landing-page .step-row.in-view .step-number { color: var(--teal); }
 
 .landing-page .step-title {
   font-family: 'Lora', serif;

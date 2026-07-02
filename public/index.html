@@ -390,6 +390,29 @@ function renderSteps(steps) {
       </div>
     </div>
   `).join('')
+  initStepHighlight()
+}
+
+// ── Step-number scroll highlight ──
+// Lights up a step's numeral while that row crosses the middle of the
+// viewport (the rootMargin shrinks the observation area to a band around
+// the vertical centre). Re-initialised whenever the steps re-render.
+let stepObserver = null
+function initStepHighlight() {
+  if (stepObserver) stepObserver.disconnect()
+  stepObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.step-row.in-view').forEach((el) => {
+          if (el !== entry.target) el.classList.remove('in-view')
+        })
+        entry.target.classList.add('in-view')
+      } else {
+        entry.target.classList.remove('in-view')
+      }
+    })
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 })
+  document.querySelectorAll('.step-row').forEach((el) => stepObserver.observe(el))
 }
 
 function renderPricing(plans) {
