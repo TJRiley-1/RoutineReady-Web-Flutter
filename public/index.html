@@ -97,35 +97,25 @@
                 <span class="school-name" id="mockup-school">Maple Primary — Room 4B</span>
                 <span class="clock" id="mockup-clock">09:47</span>
               </div>
+              <!-- Live demo of the real display behaviour: progress fills and
+                   the class mascot walks toward the next task (time compressed;
+                   frozen mid-journey under prefers-reduced-motion) -->
               <div class="screen-timeline" id="mockup-timeline">
                 <div class="time-bookend">
                   <div class="time" id="mockup-start">09:00</div>
                   <div class="label">Start</div>
                 </div>
 
-                <div style="display:contents">
-                  <div class="screen-task past"><div class="task-name">Circle Time</div><div class="task-dur">30 min</div></div>
-                  <div class="screen-ticks"><div class="tick done"></div><div class="tick done"></div><div class="tick done"></div></div>
-                </div>
-                <div style="display:contents">
-                  <div class="screen-task active"><div class="task-name">★ Maths</div><div class="task-dur">45 min</div></div>
-                  <div class="screen-ticks"><div class="tick current"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div></div>
-                </div>
-                <div style="display:contents">
-                  <div class="screen-task"><div class="task-name">Snack Time</div><div class="task-dur">15 min</div></div>
-                  <div class="screen-ticks"><div class="tick"></div></div>
-                </div>
-                <div style="display:contents">
-                  <div class="screen-task"><div class="task-name">Reading</div><div class="task-dur">45 min</div></div>
-                  <div class="screen-ticks"><div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div></div>
-                </div>
-                <div style="display:contents">
-                  <div class="screen-task"><div class="task-name">Outdoor Play</div><div class="task-dur">45 min</div></div>
-                  <div class="screen-ticks"><div class="tick"></div><div class="tick"></div><div class="tick"></div></div>
-                </div>
+                <div class="demo-task past"><div class="task-icon">🪑</div><div class="task-name">Circle Time</div><div class="task-dur">30 min</div></div>
+                <div class="demo-road done"><i></i><i></i><i></i><span class="road-fill"></span></div>
+                <div class="demo-task active"><div class="task-icon">🔢</div><div class="task-name">Maths</div><div class="task-dur">45 min</div></div>
+                <div class="demo-road live"><i></i><i></i><i></i><span class="road-fill"></span><span class="road-sprite">🐧</span></div>
+                <div class="demo-task"><div class="task-icon">🍎</div><div class="task-name">Snack</div><div class="task-dur">15 min</div></div>
+                <div class="demo-road"><i></i><i></i><i></i></div>
+                <div class="demo-task"><div class="task-icon">📖</div><div class="task-name">Reading</div><div class="task-dur">45 min</div></div>
 
                 <div class="time-bookend">
-                  <div class="time" style="color:#dc2626" id="mockup-end">15:00</div>
+                  <div class="time" style="color:#b45309" id="mockup-end">15:00</div>
                   <div class="label">End</div>
                 </div>
               </div>
@@ -133,7 +123,7 @@
           </div>
         </div>
         <div class="classroom-floor"></div>
-        <p class="scene-caption" id="mockup-caption">The Routine Ready display, mounted in a typical UK primary classroom</p>
+        <p class="scene-caption" id="mockup-caption">A live preview — the class mascot walks calmly toward the next task as time passes</p>
       </div>
     </div>
   </section>
@@ -491,9 +481,12 @@ sanityClient.fetch(QUERY).then((c) => {
     if (lc.freeTrialLink?.text) document.getElementById('free-trial-link').textContent = lc.freeTrialLink.text
   }
 
-  // Mockup
+  // Mockup — a Sanity-set clock value overrides the live ticking clock
   setText('mockup-school', c.mockup?.schoolName)
-  setText('mockup-clock', c.mockup?.clock)
+  if (c.mockup?.clock) {
+    stopMockupClock()
+    setText('mockup-clock', c.mockup.clock)
+  }
   setText('mockup-start', c.mockup?.startTime)
   setText('mockup-end', c.mockup?.endTime)
   setText('mockup-caption', c.mockup?.caption)
@@ -549,6 +542,24 @@ sanityClient.fetch(QUERY).then((c) => {
 }).catch((err) => {
   console.warn('Sanity fetch failed, using fallback content:', err.message)
 })
+
+
+// ══════════════════════════════════════════════════════════════
+//  LIVE MOCKUP CLOCK — ticks with real local time until Sanity
+//  provides an explicit clock value
+// ══════════════════════════════════════════════════════════════
+function tickMockupClock() {
+  const el = document.getElementById('mockup-clock')
+  if (!el) return
+  const now = new Date()
+  el.textContent =
+    String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
+}
+let mockupClockTimer = setInterval(tickMockupClock, 30 * 1000)
+function stopMockupClock() {
+  clearInterval(mockupClockTimer)
+}
+tickMockupClock()
 
 
 // ══════════════════════════════════════════════════════════════

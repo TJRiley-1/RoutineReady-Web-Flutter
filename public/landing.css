@@ -12,10 +12,16 @@
   --amber:       #f59e0b;
   --amber-dark:  #d97706;
   --cream:       #faf8f5;
-  --warm-gray:   #6b7280;
+  --warm-gray:   #5f6e6c;
+  --amber-deep:  #b45309;
   --lp-dark:     #1c2b2a;
   --lp-border:   #e8eceb;
   --lp-white:    #ffffff;
+
+  /* Motion tokens: long ease-out for reveals, short standard for hovers */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-hover:   0.18s;
+  --dur-reveal:  0.45s;
 
   font-family: 'DM Sans', sans-serif;
   background: var(--lp-white);
@@ -26,12 +32,12 @@
 
 /* ─── FADE-IN ANIMATION ─── */
 @keyframes landingFadeUp {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .landing-page .fade-up {
   opacity: 0;
-  animation: landingFadeUp 0.7s ease forwards;
+  animation: landingFadeUp 0.65s var(--ease-reveal) forwards;
 }
 .landing-page .fade-up.delay-1 { animation-delay: 0.15s; }
 .landing-page .fade-up.delay-2 { animation-delay: 0.3s; }
@@ -188,10 +194,11 @@
 
 .landing-page .hero-headline {
   font-family: 'Lora', serif;
-  font-size: clamp(2rem, 3.5vw, 2.8rem);
-  line-height: 1.25;
+  font-size: clamp(2.3rem, 4.5vw, 3.9rem);
+  line-height: 1.16;
   color: var(--lp-dark);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .landing-page .hero-headline em {
   color: var(--teal);
@@ -438,59 +445,94 @@
 .landing-page .time-bookend .time { font-size: 0.5rem; font-weight: 700; color: var(--lp-dark); }
 .landing-page .time-bookend .label { font-size: 0.35rem; color: var(--warm-gray); }
 
-.landing-page .screen-task {
+/* Demo task cards — mirrors the real display's card language */
+.landing-page .demo-task {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background: white;
-  border-radius: 4px;
+  border: 1.5px solid var(--teal);
+  border-radius: 8px;
   padding: 0.35rem 0.5rem;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   flex-shrink: 0;
-  min-width: 52px;
+  min-width: 56px;
   text-align: center;
 }
-.landing-page .screen-task.past {
-  background: #f3f4f6;
-  opacity: 0.6;
+.landing-page .demo-task.past {
+  border-color: #b9c4c2;
+  opacity: 0.55;
+  filter: saturate(0.4);
 }
-.landing-page .screen-task.active {
-  background: linear-gradient(135deg, #e0f5f4, #c8ecea);
-  border: 1.5px solid var(--teal-mid);
-  transform: scale(1.08);
-  box-shadow: 0 3px 12px rgba(26,127,122,0.2);
+.landing-page .demo-task.active {
+  background: var(--teal-faint);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(26,127,122,0.15), 0 3px 12px rgba(26,127,122,0.22);
   z-index: 1;
 }
-.landing-page .screen-task .task-name {
-  font-size: 0.45rem;
-  font-weight: 600;
+.landing-page .demo-task .task-icon { font-size: 0.8rem; line-height: 1.3; }
+.landing-page .demo-task .task-name {
+  font-size: 0.5rem;
+  font-weight: 700;
   color: var(--lp-dark);
   white-space: nowrap;
 }
-.landing-page .screen-task.past .task-name { color: var(--warm-gray); }
-.landing-page .screen-task.active .task-name { color: var(--teal-dark); font-size: 0.5rem; }
-.landing-page .screen-task .task-dur {
-  font-size: 0.35rem;
+.landing-page .demo-task.active .task-name { color: var(--teal-dark); }
+.landing-page .demo-task .task-dur {
+  font-size: 0.38rem;
   color: var(--warm-gray);
   margin-top: 1px;
+  font-variant-numeric: tabular-nums;
 }
 
-.landing-page .screen-ticks {
+/* Demo roads — the transition paths between tasks. The .live road carries
+   the walking mascot and a slowly filling progress bar (time compressed;
+   a full "task" passes in ~40s). */
+.landing-page .demo-road {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  flex: 1 0 34px;
+  background: linear-gradient(90deg, #ddefec, #cbe7e3, #ddefec);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 0.15rem;
-  flex-shrink: 0;
+  justify-content: space-evenly;
+  align-items: center;
 }
-.landing-page .tick {
-  width: 2px;
-  height: 7px;
+.landing-page .demo-road i {
+  width: 6px;
+  height: 1.5px;
+  background: #fff;
   border-radius: 1px;
-  background: #d1d5db;
 }
-.landing-page .tick.done { background: #10b981; }
-.landing-page .tick.current { background: var(--amber); }
+.landing-page .demo-road .road-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--teal-mid), var(--teal));
+  width: 0;
+}
+.landing-page .demo-road.done .road-fill { width: 100%; }
+.landing-page .demo-road .road-sprite {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  font-size: 0.75rem;
+  line-height: 1;
+  transform: translate(2px, -58%);
+}
+@keyframes rrRoadFill {
+  from { width: 2%; }
+  to   { width: 96%; }
+}
+@keyframes rrRoadWalk {
+  from { left: 0; }
+  to   { left: calc(100% - 14px); }
+}
+.landing-page .demo-road.live .road-fill { animation: rrRoadFill 40s linear infinite; }
+.landing-page .demo-road.live .road-sprite { animation: rrRoadWalk 40s linear infinite; }
 
 .landing-page .classroom-floor {
   height: 40px;
@@ -541,10 +583,11 @@
 }
 .landing-page .section-heading {
   font-family: 'Lora', serif;
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
   color: var(--lp-dark);
-  line-height: 1.3;
+  line-height: 1.25;
   margin-bottom: 1rem;
+  text-wrap: balance;
 }
 .landing-page .section-subtext {
   font-size: 1rem;
@@ -582,11 +625,14 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  transition: box-shadow 0.2s, border-color 0.2s;
+  transition: box-shadow var(--dur-hover) var(--ease-reveal),
+              border-color var(--dur-hover) var(--ease-reveal),
+              transform var(--dur-hover) var(--ease-reveal);
 }
 .landing-page .quote-card:hover {
-  box-shadow: 0 4px 20px rgba(26,127,122,0.1);
+  box-shadow: 0 6px 22px rgba(26,127,122,0.12);
   border-color: var(--teal-mid);
+  transform: translateY(-3px);
 }
 
 .landing-page .quote-mark {
@@ -798,10 +844,12 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  transition: box-shadow 0.2s;
+  transition: box-shadow var(--dur-hover) var(--ease-reveal),
+              transform var(--dur-hover) var(--ease-reveal);
 }
 .landing-page .pricing-card:hover {
-  box-shadow: 0 8px 32px rgba(26,127,122,0.1);
+  box-shadow: 0 8px 32px rgba(26,127,122,0.12);
+  transform: translateY(-3px);
 }
 .landing-page .pricing-card.featured {
   border-color: var(--teal);
@@ -1120,8 +1168,8 @@
 /* ─── SCROLL REVEAL ─── */
 .landing-page .reveal {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(16px);
+  transition: opacity var(--dur-reveal) var(--ease-reveal), transform var(--dur-reveal) var(--ease-reveal);
 }
 .landing-page .reveal.visible {
   opacity: 1;
@@ -1179,6 +1227,15 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  /* Freeze the hero demo mid-journey rather than letting it jump */
+  .landing-page .demo-road.live .road-fill {
+    animation: none;
+    width: 38%;
+  }
+  .landing-page .demo-road.live .road-sprite {
+    animation: none;
+    left: 36%;
   }
   .landing-page *,
   .landing-page *::before,
