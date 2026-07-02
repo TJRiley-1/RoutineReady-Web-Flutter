@@ -6,6 +6,7 @@ import '../../models/org_member.dart';
 import '../../models/school.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/membership_provider.dart';
+import '../../widgets/common/brand_logo.dart';
 
 class ClassroomPickerScreen extends ConsumerWidget {
   const ClassroomPickerScreen({super.key});
@@ -25,19 +26,7 @@ class ClassroomPickerScreen extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  '\u2705',
-                  style: TextStyle(fontSize: 48),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Routine Ready',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.brandPrimary,
-                  ),
-                ),
+                const BrandLockup(markSize: 48, fontSize: 28),
                 const SizedBox(height: 4),
                 orgAsync.when(
                   loading: () => const SizedBox.shrink(),

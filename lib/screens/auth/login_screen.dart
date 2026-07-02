@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme_constants.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/common/brand_logo.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -101,19 +102,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  '\u2705',
-                  style: TextStyle(fontSize: 64),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Routine Ready',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.brandPrimary,
-                  ),
-                ),
+                const BrandLockup(markSize: 64, fontSize: 32),
                 const SizedBox(height: 8),
                 const Text(
                   'Visual Classroom Schedules',

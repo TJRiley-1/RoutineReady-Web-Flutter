@@ -1033,8 +1033,8 @@ class _TimeButton extends StatelessWidget {
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.zero,
-          backgroundColor: isDecrease ? Colors.red.shade100 : Colors.green.shade100,
-          foregroundColor: isDecrease ? Colors.red.shade700 : Colors.green.shade700,
+          backgroundColor: AppColors.brandPrimaryBg,
+          foregroundColor: AppColors.brandPrimaryDark,
           disabledBackgroundColor: Colors.grey.shade200,
           disabledForegroundColor: Colors.grey.shade400,
           elevation: 0,
@@ -1119,19 +1119,19 @@ class _EndTimeCard extends StatelessWidget {
       width: 120,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: const Color(0xFFFDF4E3), // warm amber tint — end of day, not an error
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(LucideIcons.clock, size: 32, color: AppColors.brandError),
+          const Icon(LucideIcons.clock, size: 32, color: AppColors.brandAccentDeep),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: AppColors.brandError),
+              border: Border.all(color: AppColors.brandAccentDeep),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -1143,11 +1143,11 @@ class _EndTimeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          const Text(
             'End',
             style: TextStyle(
               fontSize: 12,
-              color: AppColors.brandError,
+              color: AppColors.brandAccentDeep,
             ),
           ),
         ],

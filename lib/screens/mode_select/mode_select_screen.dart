@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/membership_provider.dart';
 import '../../providers/school_provider.dart';
 import '../../providers/session_provider.dart';
+import '../../widgets/common/brand_logo.dart';
 
 class ModeSelectScreen extends ConsumerStatefulWidget {
   const ModeSelectScreen({super.key});
@@ -32,19 +33,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  '\u2705',
-                  style: TextStyle(fontSize: 48),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Routine Ready',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.brandPrimary,
-                  ),
-                ),
+                const BrandLockup(markSize: 48, fontSize: 28),
                 const SizedBox(height: 4),
                 schoolState.whenOrNull(
                       data: (state) => state != null

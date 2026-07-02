@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme_constants.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/common/brand_logo.dart';
 
 /// Shown when the user arrives via a password-recovery link (and reusable for the
 /// invite-user flow). Lets them choose a new password via
@@ -89,7 +90,7 @@ class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('✅', style: TextStyle(fontSize: 64)),
+                const BrandLogo(size: 56),
                 const SizedBox(height: 16),
                 const Text(
                   'Set your password',

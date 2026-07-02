@@ -117,10 +117,14 @@ Secondary/ghost: transparent background, `1.5px solid teal` border, teal text.
 
 ---
 
-## Known inconsistency (action needed)
+## Status
 
-The Flutter app (`lib/config/theme_constants.dart`) currently uses a **brighter
-teal `#0D9488`** and cool grays (`#1F2937`, `#F9FAFB`), which do **not** match
-the website's warmer `#1a7f7a` / `#1c2b2a` / `#faf8f5`. To make all surfaces
-consistent, the app theme should be realigned to the tokens above. Tracked as a
-follow-up — not yet applied.
+The Flutter app (`lib/config/theme_constants.dart`) is aligned to the tokens
+above (teal `#1a7f7a`, ink `#1c2b2a`, cream `#faf8f5`) and bundles DM Sans for
+in-app UI text. Two refinements introduced by the 2026 visual refresh, now
+part of the canonical palette:
+
+| Token | Hex | Use |
+|---|---|---|
+| `sage-gray` | `#5f6e6c` | Muted/secondary text (replaces cool `#6b7280`) |
+| `amber-deep` | `#b45309` | Amber **as text** on light grounds (AA); amber `#f59e0b` remains for fills |

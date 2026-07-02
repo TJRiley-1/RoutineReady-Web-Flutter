@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme_constants.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/school_provider.dart';
+import '../../widgets/common/brand_logo.dart';
 
 class SetupWizardScreen extends ConsumerStatefulWidget {
   const SetupWizardScreen({super.key});
@@ -98,10 +99,7 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
-                  '\u2705',
-                  style: TextStyle(fontSize: 48),
-                ),
+                const BrandLogo(size: 48),
                 const SizedBox(height: 16),
                 Text(
                   'Welcome to Routine Ready',
