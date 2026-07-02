@@ -7,7 +7,7 @@
   <meta name="description" content="Routine Ready displays clear, predictable visual schedules on your classroom screen — reducing transition anxiety for autistic learners and supporting the whole class." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/landing.css" />
   <!-- @sanity/visual-editing v1.8.22 bundles its own React — no import map needed -->
 </head>
@@ -40,15 +40,17 @@
 
   <!-- ── HERO ── -->
   <section class="lp-hero">
-    <div class="hero-left">
-      <div class="hero-eyebrow fade-up" id="hero-eyebrow">For UK Primary Schools</div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow fade-up" id="hero-eyebrow">For UK Primary Schools</div>
 
-      <h1 class="hero-headline fade-up delay-1">
-        <span id="hero-headline">Every child deserves to know</span><br/>
-        <em id="hero-emphasis">what comes next</em>
-      </h1>
+        <h1 class="hero-headline fade-up delay-1">
+          <span id="hero-headline">Every child deserves to know</span><br/>
+          <em id="hero-emphasis">what comes next</em>
+        </h1>
 
-      <p class="hero-subline fade-up delay-2" id="hero-subline">Routine Ready displays clear, predictable visual schedules on your classroom screen — reducing transition anxiety for autistic learners and supporting the whole class.</p>
+        <p class="hero-subline fade-up delay-2" id="hero-subline">Routine Ready displays clear, predictable visual schedules on your classroom screen — reducing transition anxiety for autistic learners and supporting the whole class.</p>
+      </div>
 
       <div class="login-card fade-up delay-3" id="login-card">
         <div class="login-card-header">
@@ -86,45 +88,40 @@
       </div>
     </div>
 
-    <!-- CLASSROOM TV MOCKUP -->
-    <div class="hero-right fade-up delay-2">
-      <div class="classroom-scene">
-        <div class="classroom-wall">
-          <div class="tv-mount"></div>
-          <div class="ultrawide-tv">
-            <div class="tv-screen">
-              <div class="screen-topbar">
-                <span class="school-name" id="mockup-school">Maple Primary — Room 4B</span>
-                <span class="clock" id="mockup-clock">09:47</span>
-              </div>
-              <!-- Live demo of the real display behaviour: progress fills and
-                   the class mascot walks toward the next task (time compressed;
-                   frozen mid-journey under prefers-reduced-motion) -->
-              <div class="screen-timeline" id="mockup-timeline">
-                <div class="time-bookend">
-                  <div class="time" id="mockup-start">09:00</div>
-                  <div class="label">Start</div>
-                </div>
+    <!-- FULL-BLEED DISPLAY BAND — a live, wall-to-wall demo of the real
+         display: progress fills and the class mascot walks toward the next
+         task (time compressed; frozen mid-journey under reduced motion) -->
+    <div class="display-band fade-up delay-3">
+      <div class="band-frame">
+        <div class="band-screen">
+          <div class="screen-topbar">
+            <span class="school-name" id="mockup-school">Maple Primary — Room 4B</span>
+            <span class="clock" id="mockup-clock">09:47</span>
+          </div>
+          <div class="screen-timeline" id="mockup-timeline">
+            <div class="time-bookend">
+              <div class="time" id="mockup-start">09:00</div>
+              <div class="label">Start</div>
+            </div>
 
-                <div class="demo-task past"><div class="task-icon">🪑</div><div class="task-name">Circle Time</div><div class="task-dur">30 min</div></div>
-                <div class="demo-road done"><i></i><i></i><i></i><span class="road-fill"></span></div>
-                <div class="demo-task active"><div class="task-icon">🔢</div><div class="task-name">Maths</div><div class="task-dur">45 min</div></div>
-                <div class="demo-road live"><i></i><i></i><i></i><span class="road-fill"></span><span class="road-sprite">🐧</span></div>
-                <div class="demo-task"><div class="task-icon">🍎</div><div class="task-name">Snack</div><div class="task-dur">15 min</div></div>
-                <div class="demo-road"><i></i><i></i><i></i></div>
-                <div class="demo-task"><div class="task-icon">📖</div><div class="task-name">Reading</div><div class="task-dur">45 min</div></div>
+            <div class="demo-task past"><div class="task-icon">🪑</div><div class="task-name">Circle Time</div><div class="task-dur">30 min</div></div>
+            <div class="demo-road done"><i></i><i></i><i></i><span class="road-fill"></span></div>
+            <div class="demo-task active"><div class="task-icon">🔢</div><div class="task-name">Maths</div><div class="task-dur">45 min</div></div>
+            <div class="demo-road live"><i></i><i></i><i></i><span class="road-fill"></span><span class="road-sprite">🐧</span></div>
+            <div class="demo-task"><div class="task-icon">🍎</div><div class="task-name">Snack</div><div class="task-dur">15 min</div></div>
+            <div class="demo-road"><i></i><i></i><i></i></div>
+            <div class="demo-task"><div class="task-icon">📖</div><div class="task-name">Reading</div><div class="task-dur">45 min</div></div>
+            <div class="demo-road"><i></i><i></i><i></i></div>
+            <div class="demo-task"><div class="task-icon">🌳</div><div class="task-name">Outdoor Play</div><div class="task-dur">45 min</div></div>
 
-                <div class="time-bookend">
-                  <div class="time" style="color:#b45309" id="mockup-end">15:00</div>
-                  <div class="label">End</div>
-                </div>
-              </div>
+            <div class="time-bookend end">
+              <div class="time" style="color:#b45309" id="mockup-end">15:00</div>
+              <div class="label">End</div>
             </div>
           </div>
         </div>
-        <div class="classroom-floor"></div>
-        <p class="scene-caption" id="mockup-caption">A live preview — the class mascot walks calmly toward the next task as time passes</p>
       </div>
+      <p class="scene-caption" id="mockup-caption">A live preview — the class mascot walks calmly toward the next task as time passes</p>
     </div>
   </section>
 
@@ -381,11 +378,13 @@ function renderLogos(items) {
 function renderSteps(steps) {
   const grid = document.getElementById('steps-grid')
   grid.innerHTML = steps.map((s, i) => `
-    <div class="step-card reveal">
+    <div class="step-row reveal">
       <div class="step-number">${i + 1}</div>
-      <h3 class="step-title">${esc(s.title)}</h3>
-      <p class="step-description">${esc(s.description)}</p>
-      <div class="step-detail">${esc(s.detail)}</div>
+      <div class="step-body">
+        <h3 class="step-title">${esc(s.title)}</h3>
+        <p class="step-description">${esc(s.description)}</p>
+        <div class="step-detail">${esc(s.detail)}</div>
+      </div>
     </div>
   `).join('')
 }
