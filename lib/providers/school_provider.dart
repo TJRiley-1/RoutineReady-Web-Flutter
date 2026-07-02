@@ -1142,57 +1142,45 @@ class SchoolNotifier extends AsyncNotifier<SchoolState?> {
     await _saveTimelineToDb(timeline, templateId);
   }
 
+  /// Persists all templates atomically via the save_school_templates RPC:
+  /// one round trip, one transaction. Existing templates keep their IDs (so
+  /// active_timeline/weekly_schedules references never churn); returns the
+  /// client-id -> DB-id map for templates created this save.
   Future<Map<String, String>> _saveTemplatesToDb(
       List<TaskTemplate> allTemplates) async {
     if (_skipDbWrites) return {};
     final current = state.valueOrNull;
     if (current == null) return {};
 
-    await _client.from('templates').delete().eq('school_id', current.school.id);
+    final res = await _client.rpc('save_school_templates', params: {
+      'p_school_id': current.school.id,
+      'p_templates': allTemplates
+          .map((t) => {
+                'id': t.id.toString(),
+                'name': t.name,
+                'start_time': t.startTime,
+                'end_time': t.endTime,
+                'settings_json': t.settings.toTemplateDbJson(),
+                'current_theme': t.theme,
+                'end_card_json': t.endCard?.toJson(),
+                'tasks': t.tasks
+                    .map((task) => {
+                          'type': task.type,
+                          'content': task.content,
+                          'duration': task.duration,
+                          'image_url': task.imageUrl,
+                          'icon': task.icon,
+                          'width': task.width,
+                          'height': task.height,
+                          'break_after': task.breakAfter,
+                          'transition_scale': task.transitionScale,
+                        })
+                    .toList(),
+              })
+          .toList(),
+    });
 
-    final idMap = <String, String>{};
-
-    for (final entry in allTemplates.asMap().entries) {
-      final t = entry.value;
-      final res = await _client
-          .from('templates')
-          .insert({
-            'school_id': current.school.id,
-            'name': t.name,
-            'start_time': t.startTime,
-            'end_time': t.endTime,
-            'position': entry.key,
-            'settings_json': t.settings.toTemplateDbJson(),
-            'current_theme': t.theme,
-            'end_card_json': t.endCard?.toJson(),
-          })
-          .select()
-          .single();
-
-      idMap[t.id.toString()] = res['id'];
-
-      if (t.tasks.isNotEmpty) {
-        await _client.from('tasks').insert(
-          t.tasks.asMap().entries.map((e) {
-            return {
-              'template_id': res['id'],
-              'sort_order': e.key,
-              'type': e.value.type,
-              'content': e.value.content,
-              'duration': e.value.duration,
-              'image_url': e.value.imageUrl,
-              'icon': e.value.icon,
-              'width': e.value.width,
-              'height': e.value.height,
-              'break_after': e.value.breakAfter,
-              'transition_scale': e.value.transitionScale,
-            };
-          }).toList(),
-        );
-      }
-    }
-
-    return idMap;
+    return Map<String, String>.from(res as Map? ?? {});
   }
 
   Future<void> _saveWeeklyScheduleToDb(WeeklySchedule schedule) async {
@@ -1210,32 +1198,32 @@ class SchoolNotifier extends AsyncNotifier<SchoolState?> {
         .upsert(payload, onConflict: 'school_id');
   }
 
+  /// Persists all custom themes atomically via the save_custom_themes RPC
+  /// (upsert by id + prune, one transaction) — replaces the old
+  /// delete-everything-then-reinsert loop.
   Future<void> _saveCustomThemesToDb(List<ThemeConfig> themes) async {
     if (_skipDbWrites) return;
     final current = state.valueOrNull;
     if (current == null) return;
 
-    await _client
-        .from('custom_themes')
-        .delete()
-        .eq('school_id', current.school.id);
-
-    for (final theme in themes) {
-      await _client.from('custom_themes').insert({
-        'id': theme.id,
-        'school_id': current.school.id,
-        'name': theme.name,
-        'card_bg': theme.cardBgColor,
-        'card_border': theme.cardBorderColor,
-        'card_border_width': theme.cardBorderWidth,
-        'page_bg': theme.bgGradientFrom,
-        'page_gradient': theme.bgGradientTo,
-        'font_family': theme.fontFamily,
-        'dot_completed': theme.tickPastColor,
-        'dot_current': theme.tickCurrentColor,
-        'dot_upcoming': theme.tickFutureColor,
-        'emoji': theme.emoji,
-      });
-    }
+    await _client.rpc('save_custom_themes', params: {
+      'p_school_id': current.school.id,
+      'p_themes': themes
+          .map((theme) => {
+                'id': theme.id,
+                'name': theme.name,
+                'card_bg': theme.cardBgColor,
+                'card_border': theme.cardBorderColor,
+                'card_border_width': theme.cardBorderWidth,
+                'page_bg': theme.bgGradientFrom,
+                'page_gradient': theme.bgGradientTo,
+                'font_family': theme.fontFamily,
+                'dot_completed': theme.tickPastColor,
+                'dot_current': theme.tickCurrentColor,
+                'dot_upcoming': theme.tickFutureColor,
+                'emoji': theme.emoji,
+              })
+          .toList(),
+    });
   }
 }

@@ -352,9 +352,11 @@ Deno.serve(async (req: Request) => {
         const emailErr = validateEmail(email);
         if (emailErr) return jsonResponse({ error: emailErr }, 400, cors);
 
-        const { error } = await admin.auth.admin.generateLink({
-          type: "recovery",
-          email,
+        // generateLink() only creates a link without emailing it — this
+        // previously reported success while the user received nothing.
+        // resetPasswordForEmail() actually sends the recovery email.
+        const { error } = await admin.auth.resetPasswordForEmail(email, {
+          redirectTo: INVITE_REDIRECT_TO,
         });
         if (error) throw error;
         result = { success: true };
