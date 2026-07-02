@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/motion_constants.dart';
 import '../../data/icon_library.dart';
 import '../../models/task.dart';
 import '../../models/theme_config.dart';
@@ -39,7 +40,7 @@ class TaskCard extends StatelessWidget {
     if (isCurrent) {
       bgColor = parseColorString(theme.currentBgOverlay);
     } else if (isPast) {
-      bgColor = const Color(0xFFF3F4F6);
+      bgColor = const Color(0xFFF1F0EC); // warm grey — done, quietly parked
     } else {
       bgColor = parseHexColor(theme.cardBgColor);
     }
@@ -52,12 +53,15 @@ class TaskCard extends StatelessWidget {
 
     final iconSize = (taskWidth * 0.5).clamp(24.0, 80.0);
     final fontSize = (taskWidth / 5).clamp(12.0, 36.0);
-    final durationFontSize = (taskWidth / 10).clamp(10.0, 20.0);
+    // Higher floor than the title ratio suggests — durations must stay
+    // readable from across the classroom.
+    final durationFontSize = (taskWidth / 10).clamp(14.0, 22.0);
 
     final iconData = getIconData(task.icon);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 1000),
+      duration: DisplayMotion.cardState,
+      curve: DisplayMotion.calm,
       width: taskWidth,
       constraints: BoxConstraints(minHeight: taskHeight),
       decoration: BoxDecoration(
@@ -78,10 +82,12 @@ class TaskCard extends StatelessWidget {
         ],
       ),
       child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 500),
+        duration: DisplayMotion.cardState,
+        curve: DisplayMotion.calm,
         opacity: isPast ? 0.6 : 1.0,
         child: AnimatedScale(
-          duration: const Duration(milliseconds: 500),
+          duration: DisplayMotion.cardState,
+          curve: DisplayMotion.calm,
           scale: isCurrent ? 1.05 : 1.0,
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -128,7 +134,9 @@ class TaskCard extends StatelessWidget {
                   '${task.duration} min',
                   style: TextStyle(
                     fontSize: durationFontSize,
-                    color: const Color(0xFF6B7280),
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF5F6E6C),
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],

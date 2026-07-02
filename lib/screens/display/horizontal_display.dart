@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../config/motion_constants.dart';
 import '../../models/active_timeline.dart';
 import '../../models/display_settings.dart';
 import '../../models/end_card.dart';
@@ -75,8 +76,8 @@ class _HorizontalDisplayState extends State<HorizontalDisplay> {
 
     _scrollController.animateTo(
       targetOffset,
-      duration: const Duration(milliseconds: 800),
-      curve: Curves.easeInOut,
+      duration: DisplayMotion.scroll,
+      curve: DisplayMotion.calm,
     );
   }
 
@@ -202,12 +203,13 @@ class _TimeCard extends StatelessWidget {
               fontSize: 40,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1C2B2A),
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 16, color: Color(0xFF6B7280)),
+            style: const TextStyle(fontSize: 16, color: Color(0xFF5F6E6C)),
           ),
         ],
       ),

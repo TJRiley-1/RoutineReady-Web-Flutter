@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/motion_constants.dart';
 import '../../data/icon_library.dart';
 import '../../models/active_timeline.dart';
 import '../../models/display_settings.dart';
@@ -76,7 +77,8 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
                 Expanded(
                   flex: 1,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
+                    duration: DisplayMotion.cardState,
+                    curve: DisplayMotion.calm,
                     decoration: BoxDecoration(
                       color: parseColorString(widget.theme.currentBgOverlay),
                       borderRadius: BorderRadius.circular(widget.theme.borderRadius),
@@ -95,9 +97,9 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
                       ],
                     ),
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 600),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
+                      duration: DisplayMotion.crossfade,
+                      switchInCurve: DisplayMotion.calm,
+                      switchOutCurve: DisplayMotion.calm,
                       child: currentTask != null
                           ? _TaskContent(
                               key: ValueKey('current-${widget.currentTaskIndex}'),
@@ -141,14 +143,17 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
                       ),
                       const SizedBox(height: 32),
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 400),
+                        duration: DisplayMotion.progressTick,
+                        switchInCurve: DisplayMotion.calm,
+                        switchOutCurve: DisplayMotion.calm,
                         child: Text(
                           '$remaining $minuteWord Remaining',
                           key: ValueKey(remaining),
                           style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF374151),
+                            color: Color(0xFF1C2B2A),
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -160,7 +165,8 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
                 Expanded(
                   flex: 1,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
+                    duration: DisplayMotion.cardState,
+                    curve: DisplayMotion.calm,
                     decoration: BoxDecoration(
                       color: parseHexColor(widget.theme.cardBgColor),
                       borderRadius: BorderRadius.circular(widget.theme.borderRadius),
@@ -176,9 +182,9 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
                       ],
                     ),
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 600),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
+                      duration: DisplayMotion.crossfade,
+                      switchInCurve: DisplayMotion.calm,
+                      switchOutCurve: DisplayMotion.calm,
                       child: nextTask != null
                           ? _TaskContent(
                               key: ValueKey(nextIsEnd
@@ -300,7 +306,9 @@ class _TaskContent extends StatelessWidget {
             '${task.duration} min',
             style: TextStyle(
               fontSize: durationFontSize,
-              color: const Color(0xFF6B7280),
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF5F6E6C),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

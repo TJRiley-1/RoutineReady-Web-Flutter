@@ -212,9 +212,10 @@ class MultiRowDisplay extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(
-        fontSize: 10 * _scale,
+        fontSize: 14 * _scale,
         fontWeight: FontWeight.w600,
-        color: Colors.grey.shade600,
+        color: const Color(0xFF5F6E6C),
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
   );

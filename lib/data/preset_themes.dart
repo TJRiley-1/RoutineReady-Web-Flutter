@@ -1,28 +1,30 @@
 import '../models/theme_config.dart';
 
 final Map<String, ThemeConfig> presetThemes = {
+  // Flagship preset, aligned to the canonical brand palette (brand/BRAND.md):
+  // teal #1A7F7A, teal-mid #C8E9E7, teal-faint #F0FAF9, amber for "now".
   'routine-ready': ThemeConfig(
     id: 'routine-ready',
     name: 'Routine Ready',
     emoji: '\u2705',
-    bgGradientFrom: '#F0FDFA',
-    bgGradientTo: '#CCFBF1',
+    bgGradientFrom: '#F0FAF9',
+    bgGradientTo: '#C8E9E7',
     cardRounded: 'rounded-2xl',
-    cardBorderColor: '#0D9488',
+    cardBorderColor: '#1A7F7A',
     cardBorderWidth: '2px',
     cardBgColor: '#ffffff',
     fontWeight: '500',
     fontTransform: 'none',
     fontFamily: 'sans-serif',
-    currentGlowColor: '#0D9488',
-    currentBgOverlay: 'rgba(153, 246, 228, 0.5)',
+    currentGlowColor: '#1A7F7A',
+    currentBgOverlay: 'rgba(200, 233, 231, 0.55)',
     currentBorderEnhance: false,
-    tickPastColor: '#0D9488',
+    tickPastColor: '#1A7F7A',
     tickCurrentColor: '#F59E0B',
-    tickFutureColor: '#99F6E4',
-    timeCardAccentColor: '#0D9488',
-    progressLineColors: {'from': '#5EEAD4', 'to': '#0D9488'},
-    progressBgColor: '#d1d5db',
+    tickFutureColor: '#C8E9E7',
+    timeCardAccentColor: '#1A7F7A',
+    progressLineColors: {'from': '#8FD4CF', 'to': '#1A7F7A'},
+    progressBgColor: '#E1E7E5',
   ),
   'ocean-calm': ThemeConfig(
     id: 'ocean-calm',
@@ -45,7 +47,7 @@ final Map<String, ThemeConfig> presetThemes = {
     tickFutureColor: '#93c5fd',
     timeCardAccentColor: '#3b82f6',
     progressLineColors: {'from': '#60a5fa', 'to': '#3b82f6'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
   ),
   'forest-friends': ThemeConfig(
     id: 'forest-friends',
@@ -68,7 +70,7 @@ final Map<String, ThemeConfig> presetThemes = {
     tickFutureColor: '#86efac',
     timeCardAccentColor: '#166534',
     progressLineColors: {'from': '#4ade80', 'to': '#16a34a'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
   ),
   'sunshine-day': ThemeConfig(
     id: 'sunshine-day',
@@ -91,7 +93,7 @@ final Map<String, ThemeConfig> presetThemes = {
     tickFutureColor: '#fde047',
     timeCardAccentColor: '#f97316',
     progressLineColors: {'from': '#fb923c', 'to': '#f97316'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
   ),
   'pastel-dreams': ThemeConfig(
     id: 'pastel-dreams',
@@ -114,7 +116,7 @@ final Map<String, ThemeConfig> presetThemes = {
     tickFutureColor: '#e9d5ff',
     timeCardAccentColor: '#a78bfa',
     progressLineColors: {'from': '#c084fc', 'to': '#a78bfa'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
   ),
   'high-contrast': ThemeConfig(
     id: 'high-contrast',
@@ -137,7 +139,7 @@ final Map<String, ThemeConfig> presetThemes = {
     tickFutureColor: '#9ca3af',
     timeCardAccentColor: '#000000',
     progressLineColors: {'from': '#000000', 'to': '#000000'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
   ),
   'superhero-power': ThemeConfig(
     id: 'superhero-power',
@@ -164,7 +166,7 @@ final Map<String, ThemeConfig> presetThemes = {
     timeCardAccentColor: '#dc2626',
     timeCardAccentColorAlt: '#7c3aed',
     progressLineColors: {'from': '#facc15', 'to': '#f59e0b'},
-    progressBgColor: '#d1d5db',
+    progressBgColor: '#E1E7E5',
     specialEffect: 'comic-shadow',
   ),
 };

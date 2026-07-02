@@ -28,7 +28,7 @@ class ProgressLine extends StatelessWidget {
 
     return SizedBox(
       width: lineWidth,
-      height: 24,
+      height: 28,
       child: Stack(
         alignment: Alignment.centerLeft,
         children: [
@@ -57,13 +57,13 @@ class ProgressLine extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
           ),
-          // Dot indicator
+          // Dot indicator — sized to read from the back of the classroom
           AnimatedPositioned(
             duration: const Duration(milliseconds: 500),
-            left: (lineWidth * progress - 8).clamp(0, lineWidth - 16),
+            left: (lineWidth * progress - 11).clamp(0, lineWidth - 22),
             child: Container(
-              width: 16,
-              height: 16,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
@@ -75,8 +75,14 @@ class ProgressLine extends StatelessWidget {
                             ? theme.tickCurrentColor
                             : theme.tickFutureColor,
                   ),
-                  width: 2,
+                  width: 3,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 4,
+                  ),
+                ],
               ),
             ),
           ),
