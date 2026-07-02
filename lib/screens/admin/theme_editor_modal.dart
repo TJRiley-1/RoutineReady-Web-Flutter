@@ -5,6 +5,7 @@ import '../../config/theme_constants.dart';
 import '../../data/preset_themes.dart';
 import '../../models/theme_config.dart';
 import '../../providers/school_provider.dart';
+import '../../widgets/common/branded_modal.dart';
 import '../../utils/theme_utils.dart';
 
 class ThemeEditorModal extends ConsumerStatefulWidget {
@@ -66,52 +67,35 @@ class _ThemeEditorModalState extends ConsumerState<ThemeEditorModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 800, maxHeight: 700),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          widget.onBack();
-                        },
-                        icon: const Icon(Icons.arrow_back, size: 18),
-                        label: const Text('Back'),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Theme Editor',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      ElevatedButton(
-                        onPressed: _save,
-                        child: const Text('Save Theme'),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: Row(
+    return BrandedModal(
+      title: 'Theme Editor',
+      subtitle: 'Custom colours, fonts and styles',
+      icon: Icons.brush_outlined,
+      maxWidth: 800,
+      maxHeight: 720,
+      leading: IconButton(
+        onPressed: () {
+          Navigator.pop(context);
+          widget.onBack();
+        },
+        icon: const Icon(Icons.arrow_back, size: 20, color: Colors.white),
+        tooltip: 'Back to themes',
+      ),
+      headerActions: [
+        ElevatedButton(
+          onPressed: _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.brandAccent,
+            foregroundColor: const Color(0xFF4A3200),
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            shape: const StadiumBorder(),
+          ),
+          child: const Text('Save Theme'),
+        ),
+        const SizedBox(width: 4),
+      ],
+      child: Row(
                   children: [
                     // Controls
                     Expanded(
@@ -544,11 +528,6 @@ class _ThemeEditorModalState extends ConsumerState<ThemeEditorModal> {
                       ),
                     ),
                   ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

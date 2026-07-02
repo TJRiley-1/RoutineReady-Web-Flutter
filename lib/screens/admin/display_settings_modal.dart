@@ -5,6 +5,7 @@ import '../../config/theme_constants.dart';
 import '../../data/transition_presets.dart';
 import '../../models/display_settings.dart';
 import '../../providers/school_provider.dart';
+import '../../widgets/common/branded_modal.dart';
 
 class DisplaySettingsModal extends ConsumerStatefulWidget {
   const DisplaySettingsModal({super.key});
@@ -43,39 +44,19 @@ class _DisplaySettingsModalState extends ConsumerState<DisplaySettingsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Display Settings',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: SingleChildScrollView(
+    return BrandedModal(
+      title: 'Display Settings',
+      subtitle: 'Changes save automatically',
+      icon: Icons.monitor_outlined,
+      maxWidth: 600,
+      maxHeight: 720,
+      footer: _buildSaveFooter(),
+      child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Display mode
-                      const Text(
-                        'Display Mode',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
+                      const ModalSectionLabel('Display Mode'),
                       SegmentedButton<String>(
                         segments: const [
                           ButtonSegment(
@@ -142,11 +123,7 @@ class _DisplaySettingsModalState extends ConsumerState<DisplaySettingsModal> {
                       ],
 
                       // Transition type
-                      const Text(
-                        'Transition Type',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
+                      const ModalSectionLabel('Transition Type'),
                       SegmentedButton<String>(
                         segments: const [
                           ButtonSegment(
@@ -271,11 +248,7 @@ class _DisplaySettingsModalState extends ConsumerState<DisplaySettingsModal> {
                       ],
 
                       // Resolution
-                      const Text(
-                        'Resolution',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 8),
+                      const ModalSectionLabel('Resolution'),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -617,13 +590,6 @@ class _DisplaySettingsModalState extends ConsumerState<DisplaySettingsModal> {
                         ),
                     ],
                   ),
-                ),
-              ),
-              const Divider(height: 24),
-              _buildSaveFooter(),
-            ],
-          ),
-        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../data/preset_themes.dart';
 import '../../models/theme_config.dart';
 import '../../providers/school_provider.dart';
 import '../../utils/theme_utils.dart';
+import '../../widgets/common/branded_modal.dart';
 
 class ThemeChooserModal extends ConsumerWidget {
   final VoidCallback onCreateCustom;
@@ -24,37 +25,17 @@ class ThemeChooserModal extends ConsumerWidget {
     final currentTheme = schoolState.currentTheme;
     final customThemes = schoolState.customThemes;
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 700, maxHeight: 600),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Choose Theme',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: SingleChildScrollView(
+    return BrandedModal(
+      title: 'Choose Theme',
+      subtitle: 'How the classroom display looks',
+      icon: Icons.palette_outlined,
+      maxWidth: 700,
+      maxHeight: 620,
+      child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Preset Themes',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
+                      const ModalSectionLabel('Preset Themes'),
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
@@ -72,9 +53,7 @@ class ThemeChooserModal extends ConsumerWidget {
                       ),
                       if (!schoolState.isFreeMode && customThemes.isNotEmpty) ...[
                         const SizedBox(height: 24),
-                        const Text('Custom Themes',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 8),
+                        const ModalSectionLabel('Custom Themes'),
                         Wrap(
                           spacing: 12,
                           runSpacing: 12,
@@ -104,11 +83,6 @@ class ThemeChooserModal extends ConsumerWidget {
                       ],
                     ],
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

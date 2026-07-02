@@ -8,6 +8,7 @@ import '../../providers/membership_provider.dart';
 import '../../providers/school_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/admin/onboarding_tour.dart';
+import '../../widgets/common/branded_modal.dart';
 
 class UserSettingsModal extends ConsumerStatefulWidget {
   final VoidCallback? onStartTour;
@@ -56,38 +57,18 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal> {
     final hasSelectedClassroom =
         ref.watch(selectedClassroomProvider) != null;
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'User Settings',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const Divider(),
-              Expanded(
-                child: SingleChildScrollView(
+    return BrandedModal(
+      title: 'User Settings',
+      subtitle: user?.email,
+      icon: Icons.settings_outlined,
+      maxWidth: 520,
+      maxHeight: 640,
+      child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Account section
-                      const Text('Account',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const ModalSectionLabel('Account'),
                       const SizedBox(height: 8),
                       ListTile(
                         title: const Text('Email'),
@@ -116,9 +97,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal> {
                       const SizedBox(height: 16),
 
                       // Setup info
-                      const Text('Setup Info',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const ModalSectionLabel('Setup Info'),
                       const SizedBox(height: 8),
 
                       if (_isEditingSetup) ...[
@@ -207,9 +186,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal> {
                       ],
 
                       const SizedBox(height: 24),
-                      const Text('Help',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const ModalSectionLabel('Help'),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: () async {
@@ -224,9 +201,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal> {
                       ),
 
                       const SizedBox(height: 24),
-                      const Text('Data Management',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const ModalSectionLabel('Data Management'),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -289,11 +264,6 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal> {
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

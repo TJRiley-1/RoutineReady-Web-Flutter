@@ -186,6 +186,8 @@
     linear-gradient(168deg, var(--ink) 0%, var(--ink-2) 58%, #123c37 100%);
   padding: clamp(6.5rem, 12vh, 8.5rem) 0 0;
   overflow: hidden;
+  /* Soft corners on the dark ground — same footprint, gentler edge */
+  border-radius: 0 0 36px 36px;
 }
 
 .landing-page .hero-inner {
@@ -928,6 +930,7 @@
     linear-gradient(170deg, var(--ink) 0%, var(--ink-2) 100%);
   padding: 6rem 1.5rem;
   scroll-margin-top: 90px;
+  border-radius: 36px 36px 0 0;
 }
 .landing-page .contact-inner {
   max-width: 700px;

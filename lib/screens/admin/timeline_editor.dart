@@ -45,6 +45,23 @@ class TimelineEditor extends ConsumerStatefulWidget {
 }
 
 class _TimelineEditorState extends ConsumerState<TimelineEditor> {
+  /// Quiet secondary action: white pill, hairline border, teal-dark text.
+  static final ButtonStyle _quietPillStyle = OutlinedButton.styleFrom(
+    shape: const StadiumBorder(),
+    backgroundColor: Colors.white,
+    foregroundColor: AppColors.brandPrimaryDark,
+    side: const BorderSide(color: AppColors.brandBorder, width: 1.5),
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+  );
+
+  /// Primary action: brand-teal filled pill (replaces the off-palette green).
+  static final ButtonStyle _primaryPillStyle = ElevatedButton.styleFrom(
+    shape: const StadiumBorder(),
+    elevation: 0,
+    shadowColor: Colors.transparent,
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+  );
+
   final ScrollController _taskScrollController = ScrollController();
 
   /// Id of the task whose following transition is selected for width editing.
@@ -198,9 +215,11 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       if (widget.onSaveAsTemplate != null) ...[
-                        ElevatedButton.icon(
+                        OutlinedButton.icon(
                           onPressed: widget.onSaveAsTemplate,
-                          icon: const Icon(LucideIcons.bookmarkPlus, size: 18),
+                          style: _quietPillStyle,
+                          icon:
+                              const Icon(LucideIcons.bookmarkPlus, size: 16),
                           label: const Text('Save as Template'),
                         ),
                         const SizedBox(width: 8),
@@ -209,18 +228,17 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                         onPressed: timeline.tasks.length < 2
                             ? null
                             : () => _openReorderDialog(context),
-                        icon: const Icon(LucideIcons.arrowUpDown, size: 18),
+                        style: _quietPillStyle,
+                        icon: const Icon(LucideIcons.arrowUpDown, size: 16),
                         label: const Text('Reorder'),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton.icon(
                         key: widget.tourKeyAddTask,
                         onPressed: atLimit ? null : () => _addTask(context),
-                        icon: const Icon(LucideIcons.plus, size: 18),
+                        style: _primaryPillStyle,
+                        icon: const Icon(LucideIcons.plus, size: 16),
                         label: const Text('Add Task'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandSuccess,
-                        ),
                       ),
                     ],
                   ),
@@ -644,11 +662,9 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
             ElevatedButton.icon(
               key: widget.tourKeyAddTask,
               onPressed: atLimit ? null : () => _addTask(context),
-              icon: const Icon(LucideIcons.plus, size: 18),
+              style: _primaryPillStyle,
+              icon: const Icon(LucideIcons.plus, size: 16),
               label: const Text('Add'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandSuccess,
-              ),
             ),
           ],
         ),
