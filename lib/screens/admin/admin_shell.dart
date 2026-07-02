@@ -20,10 +20,6 @@ import 'theme_chooser_modal.dart';
 import 'theme_editor_modal.dart';
 import 'user_settings_modal.dart';
 
-/// Below this width the toolbar collapses into an overflow menu and the
-/// timeline editor switches to its vertical phone layout.
-const double kAdminNarrowBreakpoint = 760;
-
 class AdminShell extends ConsumerStatefulWidget {
   const AdminShell({super.key});
 

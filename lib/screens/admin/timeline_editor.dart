@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../config/theme_constants.dart';
+import '../../data/defaults.dart';
 import '../../data/icon_library.dart';
 import '../../models/active_timeline.dart';
 import '../../models/display_settings.dart';
@@ -66,20 +67,55 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final timeline = widget.timeline;
     final displaySettings = widget.displaySettings;
-    final theme = widget.theme;
-    final currentTaskIndex = widget.currentTaskIndex;
-    final elapsedInTask = widget.elapsedInTask;
+    final isNarrow =
+        MediaQuery.of(context).size.width < kAdminNarrowBreakpoint;
+    final isEmpty = widget.timeline.tasks.isEmpty;
 
     return Card(
       key: widget.tourKeyEditor,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isNarrow ? AppSpace.x3 : AppSpace.x4),
         child: Column(
           children: [
-            // Header
-            Builder(builder: (context) {
+            isNarrow ? _buildNarrowHeader() : _buildWideHeader(),
+            const SizedBox(height: 16),
+            if (isEmpty)
+              _buildEmptyState()
+            else if (isNarrow)
+              _buildMobileList()
+            else ...[
+              _buildCardSizeControls(),
+              const SizedBox(height: 12),
+              _buildDesktopStrip(),
+            ],
+            if (!isEmpty) ...[
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 8),
+              Text(
+                'Live Display Preview - ${displaySettings.width}x${displaySettings.height} at ${displaySettings.scale}%',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.brandText,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (!isNarrow && displaySettings.mode != 'auto-pan')
+                _buildTransitionWidthControl(widget.timeline),
+              _buildLivePreview(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Desktop header: centred title over left/right action groups.
+  Widget _buildWideHeader() {
+    final timeline = widget.timeline;
+    return Builder(builder: (context) {
               final schoolState = ref.watch(schoolProvider).valueOrNull;
               final isFree = schoolState?.isFreeMode ?? false;
               final atLimit = isFree && timeline.tasks.length >= 5;
@@ -188,12 +224,14 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                   ),
                 ],
               );
-            }),
-            const SizedBox(height: 16),
+            });
+  }
 
-            // Card size controls — adjust width and height of every task card
-            // (and the End card) independently.
-            Builder(builder: (context) {
+  /// Card size controls — adjust width and height of every task card
+  /// (and the End card) independently. Desktop only.
+  Widget _buildCardSizeControls() {
+    final timeline = widget.timeline;
+    return Builder(builder: (context) {
               final hasTasks = timeline.tasks.isNotEmpty;
               final canWiden =
                   timeline.tasks.any((t) => t.width < _maxCardWidth);
@@ -228,12 +266,18 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                   ),
                 ],
               );
-            }),
-            const SizedBox(height: 12),
+            });
+  }
 
-            // Scrollable task list
-            SizedBox(
-              height: 266,
+  /// Desktop editing strip: horizontal task cards with transitions.
+  Widget _buildDesktopStrip() {
+    final timeline = widget.timeline;
+    final displaySettings = widget.displaySettings;
+    final theme = widget.theme;
+    final currentTaskIndex = widget.currentTaskIndex;
+    final elapsedInTask = widget.elapsedInTask;
+    return SizedBox(
+      height: 266,
               child: Scrollbar(
                 controller: _taskScrollController,
                 thumbVisibility: true,
@@ -346,31 +390,14 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                   ),
                 ),
               ),
-            ),
+    );
+  }
 
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
-
-            // Live Preview header
-            Text(
-              'Live Display Preview - ${displaySettings.width}x${displaySettings.height} at ${displaySettings.scale}%',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.brandText,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Transition width — stretch the selected transition to fill a row.
-            // Lives here (not in Display Settings) so the effect is visible live
-            // in the preview below. Saved per template (per task).
-            if (displaySettings.mode != 'auto-pan')
-              _buildTransitionWidthControl(timeline),
-
-            // Live preview — use LayoutBuilder to fill available width
-            LayoutBuilder(
+  /// Live preview panel — shared by the phone and desktop layouts.
+  Widget _buildLivePreview() {
+    final displaySettings = widget.displaySettings;
+    final theme = widget.theme;
+    return LayoutBuilder(
               builder: (context, constraints) {
                 final aspectRatio = displaySettings.width / displaySettings.height;
                 final previewWidth = constraints.maxWidth;
@@ -401,10 +428,266 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                   ),
                 );
               },
+    );
+  }
+
+  /// Phone layout: full-width task rows with drag-to-reorder, inline
+  /// duration steppers, computed clock times, and swipe-to-delete.
+  Widget _buildMobileList() {
+    final timeline = widget.timeline;
+    final endCard = timeline.endCard ?? EndCard.initial();
+
+    return Column(
+      children: [
+        _MobileTimeRow(
+          label: 'Start',
+          time: timeline.startTime,
+          accent: AppColors.brandPrimary,
+          background: AppColors.brandPrimaryBg,
+          onTap: _pickStartTime,
+        ),
+        const SizedBox(height: AppSpace.x2),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          itemCount: timeline.tasks.length,
+          onReorder: _onMobileReorder,
+          proxyDecorator: (child, index, animation) => Material(
+            color: Colors.transparent,
+            elevation: 6,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: child,
+          ),
+          itemBuilder: (context, index) {
+            final task = timeline.tasks[index];
+            return Padding(
+              key: ValueKey('task-${task.id}'),
+              padding: const EdgeInsets.only(bottom: AppSpace.x2),
+              child: _MobileTaskRow(
+                task: task,
+                index: index,
+                timeRange:
+                    '${_timeAtIndex(index)} – ${_timeAtIndex(index + 1)} · ${task.duration} min',
+                isCurrent: index == widget.currentTaskIndex,
+                onTap: () => _editTask(context, task),
+                onDelete: () => _deleteTask(task.id),
+                onTimeAdjust: (delta) => _adjustTime(task.id, delta),
+              ),
+            );
+          },
+        ),
+        _MobileEndCardRow(
+          endCard: endCard,
+          onEdit: () => _editEndCard(context),
+          onToggle: _toggleEndCard,
+        ),
+        const SizedBox(height: AppSpace.x2),
+        _MobileTimeRow(
+          label: 'End',
+          time: calculateEndTime(timeline.startTime, timeline.tasks),
+          accent: AppColors.brandAccentDeep,
+          background: const Color(0xFFFDF4E3),
+          onTap: null,
+        ),
+      ],
+    );
+  }
+
+  /// Warm empty state for a brand-new classroom: no spinner, no bare card —
+  /// a clear next step and an optional seeded example day.
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          vertical: AppSpace.x8, horizontal: AppSpace.x4),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpace.x4),
+            decoration: const BoxDecoration(
+              color: AppColors.brandPrimaryBg,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(LucideIcons.calendarPlus,
+                size: 40, color: AppColors.brandPrimary),
+          ),
+          const SizedBox(height: AppSpace.x4),
+          const Text(
+            'Plan your first day',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.brandText,
+            ),
+          ),
+          const SizedBox(height: AppSpace.x2),
+          const Text(
+            'Add the tasks your class will see — each one shows its name, '
+            'an icon, and how long it lasts.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors.brandTextMuted),
+          ),
+          const SizedBox(height: AppSpace.x6),
+          Wrap(
+            spacing: AppSpace.x3,
+            runSpacing: AppSpace.x2,
+            alignment: WrapAlignment.center,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => _addTask(context),
+                icon: const Icon(LucideIcons.plus, size: 18),
+                label: const Text('Add your first task'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _seedExampleDay,
+                icon: const Icon(LucideIcons.sparkles, size: 18),
+                label: const Text('Start from an example day'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Clock time at the start of task [index] (index == length gives the end).
+  String _timeAtIndex(int index) {
+    final parts = widget.timeline.startTime.split(':');
+    var total = ((int.tryParse(parts[0]) ?? 0) * 60) +
+        (parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0);
+    final tasks = widget.timeline.tasks;
+    for (var i = 0; i < index && i < tasks.length; i++) {
+      total += tasks[i].duration;
+    }
+    final h = (total ~/ 60) % 24;
+    final m = total % 60;
+    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+  }
+
+  void _seedExampleDay() {
+    final seeded =
+        trialTasks.map((t) => Task.fromJson(t.toJson())).toList();
+    ref
+        .read(schoolProvider.notifier)
+        .updateTimeline(widget.timeline.copyWith(tasks: seeded));
+  }
+
+  void _onMobileReorder(int oldIndex, int newIndex) {
+    final tasks = List<Task>.from(widget.timeline.tasks);
+    if (newIndex > oldIndex) newIndex -= 1;
+    final task = tasks.removeAt(oldIndex);
+    tasks.insert(newIndex, task);
+    ref
+        .read(schoolProvider.notifier)
+        .updateTimeline(widget.timeline.copyWith(tasks: tasks));
+  }
+
+  Future<void> _pickStartTime() async {
+    final parts =
+        widget.timeline.startTime.split(':').map(int.parse).toList();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: parts[0], minute: parts[1]),
+    );
+    if (picked != null) {
+      _updateStartTime(
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
+      );
+    }
+  }
+
+  /// Compact header for phones: title + add button, template line below.
+  Widget _buildNarrowHeader() {
+    final timeline = widget.timeline;
+    final schoolState = ref.watch(schoolProvider).valueOrNull;
+    final isFree = schoolState?.isFreeMode ?? false;
+    final atLimit = isFree && timeline.tasks.length >= 5;
+    final activeId = schoolState?.activeTemplateId;
+    final activeName = activeId != null
+        ? schoolState?.templates
+            .where((t) => t.id.toString() == activeId)
+            .firstOrNull
+            ?.name
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Edit Tasks',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.brandText,
+              ),
+            ),
+            if (isFree) ...[
+              const SizedBox(width: AppSpace.x2),
+              Text(
+                '${timeline.tasks.length}/5',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: atLimit
+                      ? AppColors.brandError
+                      : AppColors.brandTextMuted,
+                ),
+              ),
+            ],
+            const Spacer(),
+            ElevatedButton.icon(
+              key: widget.tourKeyAddTask,
+              onPressed: atLimit ? null : () => _addTask(context),
+              icon: const Icon(LucideIcons.plus, size: 18),
+              label: const Text('Add'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.brandSuccess,
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Icon(
+              activeName != null
+                  ? LucideIcons.fileText
+                  : LucideIcons.fileQuestion,
+              size: 13,
+              color: AppColors.brandTextMuted,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                activeName != null
+                    ? 'Editing: $activeName'
+                    : 'Editing: unsaved timeline',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.brandTextMuted,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Spacer(),
+            if (widget.onSaveAsTemplate != null)
+              TextButton.icon(
+                onPressed: widget.onSaveAsTemplate,
+                icon: const Icon(LucideIcons.bookmarkPlus, size: 16),
+                label: const Text('Save as template'),
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -1151,6 +1434,373 @@ class _EndTimeCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One task as a full-width row on phones: drag handle, icon, name and
+/// computed clock time, inline duration stepper. Swipe left to delete
+/// (with confirmation); tap to open the full task editor.
+class _MobileTaskRow extends StatelessWidget {
+  final Task task;
+  final int index;
+  final String timeRange;
+  final bool isCurrent;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  final void Function(int delta) onTimeAdjust;
+
+  const _MobileTaskRow({
+    required this.task,
+    required this.index,
+    required this.timeRange,
+    required this.isCurrent,
+    required this.onTap,
+    required this.onDelete,
+    required this.onTimeAdjust,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final iconData = getIconData(task.icon);
+
+    return Dismissible(
+      key: ValueKey('dismiss-${task.id}'),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) async {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Delete task?'),
+            content:
+                Text('"${task.content}" will be removed from the timeline.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.brandError,
+                ),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+        return confirmed ?? false;
+      },
+      onDismissed: (_) => onDelete(),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpace.x4),
+        decoration: BoxDecoration(
+          color: AppColors.brandError,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: const Icon(LucideIcons.trash2, color: Colors.white, size: 20),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(
+            color: isCurrent ? AppColors.brandPrimary : AppColors.brandBorder,
+            width: isCurrent ? 2 : 1,
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.x2, vertical: AppSpace.x2),
+              child: Row(
+                children: [
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpace.x1),
+                      child: Icon(LucideIcons.gripVertical,
+                          size: 20, color: AppColors.brandTextMuted),
+                    ),
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandPrimaryBg,
+                      border: Border.all(color: AppColors.brandPrimaryMid),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: task.type == 'image' && task.imageUrl != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.network(task.imageUrl!,
+                                fit: BoxFit.cover),
+                          )
+                        : Icon(iconData ?? LucideIcons.square,
+                            size: 20, color: AppColors.brandPrimary),
+                  ),
+                  const SizedBox(width: AppSpace.x3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          task.content,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.brandText,
+                          ),
+                        ),
+                        Text(
+                          timeRange,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.brandTextMuted,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.x2),
+                  _StepBtn(
+                    icon: LucideIcons.minus,
+                    enabled: task.duration > 5,
+                    onPressed: () => onTimeAdjust(-5),
+                  ),
+                  SizedBox(
+                    width: 42,
+                    child: Text(
+                      '${task.duration}m',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: AppColors.brandText,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  _StepBtn(
+                    icon: LucideIcons.plus,
+                    enabled: task.duration < 180,
+                    onPressed: () => onTimeAdjust(5),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Round 40px stepper button used by the mobile task rows.
+class _StepBtn extends StatelessWidget {
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  const _StepBtn({
+    required this.icon,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: OutlinedButton(
+        onPressed: enabled ? onPressed : null,
+        style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(40, 40),
+          shape: const CircleBorder(),
+          side: const BorderSide(color: AppColors.brandBorder),
+          foregroundColor: AppColors.brandPrimaryDark,
+        ),
+        child: Icon(icon, size: 16),
+      ),
+    );
+  }
+}
+
+/// Start/End clock rows bracketing the mobile task list.
+class _MobileTimeRow extends StatelessWidget {
+  final String label;
+  final String time;
+  final Color accent;
+  final Color background;
+  final VoidCallback? onTap;
+
+  const _MobileTimeRow({
+    required this.label,
+    required this.time,
+    required this.accent,
+    required this.background,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.x3, vertical: AppSpace.x2),
+          child: Row(
+            children: [
+              Icon(LucideIcons.clock, size: 18, color: accent),
+              const SizedBox(width: AppSpace.x2),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  color: accent,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.x2, vertical: AppSpace.x1),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: accent),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  time,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.brandText,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: AppSpace.x2),
+                Icon(LucideIcons.pencil, size: 14, color: accent),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The end ("Home Time") card as a mobile row: tap to edit, eye to toggle.
+class _MobileEndCardRow extends StatelessWidget {
+  final EndCard endCard;
+  final VoidCallback onEdit;
+  final VoidCallback onToggle;
+
+  const _MobileEndCardRow({
+    required this.endCard,
+    required this.onEdit,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final task = endCard.task;
+    final iconData = getIconData(task.icon);
+
+    return Opacity(
+      opacity: endCard.enabled ? 1 : 0.5,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.brandBgSubtle,
+          border: Border.all(color: AppColors.brandPrimary),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onEdit,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.x2, vertical: AppSpace.x1),
+              child: Row(
+                children: [
+                  const SizedBox(width: AppSpace.x1),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: AppColors.brandPrimaryMid),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: task.type == 'image' && task.imageUrl != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(9),
+                            child: Image.network(task.imageUrl!,
+                                fit: BoxFit.cover),
+                          )
+                        : Icon(iconData ?? LucideIcons.home,
+                            size: 20, color: AppColors.brandPrimary),
+                  ),
+                  const SizedBox(width: AppSpace.x3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'End card',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.brandTextMuted,
+                          ),
+                        ),
+                        Text(
+                          task.content,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.brandText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: onToggle,
+                    tooltip: endCard.enabled ? 'Hide end card' : 'Show end card',
+                    icon: Icon(
+                      endCard.enabled ? LucideIcons.eyeOff : LucideIcons.eye,
+                      size: 18,
+                      color: AppColors.brandTextMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

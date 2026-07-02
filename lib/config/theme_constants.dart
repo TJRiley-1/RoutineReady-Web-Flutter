@@ -22,6 +22,10 @@ class AppColors {
   static const Color brandPrimaryMid = Color(0xFFC8E9E7); // teal-mid
 }
 
+/// Below this width admin surfaces switch to their phone layouts
+/// (collapsed toolbar, vertical schedule builder).
+const double kAdminNarrowBreakpoint = 760;
+
 /// 4px spacing grid. Use these instead of ad-hoc EdgeInsets values.
 class AppSpace {
   AppSpace._();
