@@ -10,6 +10,8 @@ import '../../providers/session_provider.dart';
 import '../../utils/theme_utils.dart';
 import '../../utils/time_utils.dart';
 import '../../widgets/admin/onboarding_tour.dart';
+import '../../widgets/admin/save_pill.dart';
+import '../../widgets/common/skeleton.dart';
 import '../paywall/paywall_screen.dart';
 import 'timeline_editor.dart';
 import 'template_manager.dart';
@@ -17,6 +19,10 @@ import 'display_settings_modal.dart';
 import 'theme_chooser_modal.dart';
 import 'theme_editor_modal.dart';
 import 'user_settings_modal.dart';
+
+/// Below this width the toolbar collapses into an overflow menu and the
+/// timeline editor switches to its vertical phone layout.
+const double kAdminNarrowBreakpoint = 760;
 
 class AdminShell extends ConsumerStatefulWidget {
   const AdminShell({super.key});
@@ -32,6 +38,12 @@ class _AdminShellState extends ConsumerState<AdminShell> {
   bool _showTour = false;
   final ScrollController _scrollController = ScrollController();
 
+  // Save pill state: a short "Saved" flash after success, and a
+  // plain-English error with Retry on failure.
+  bool _showSavedFlash = false;
+  String? _saveError;
+  Timer? _savedFlashTimer;
+
   // GlobalKeys for tour spotlight targets
   final _keyTaskEditor = GlobalKey();
   final _keyAddTask = GlobalKey();
@@ -39,6 +51,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
   final _keyChangeTheme = GlobalKey();
   final _keySaveButton = GlobalKey();
   final _keyExitAdmin = GlobalKey();
+  final _keyOverflowMenu = GlobalKey();
 
   @override
   void initState() {
@@ -64,6 +77,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
   @override
   void dispose() {
     _timer?.cancel();
+    _savedFlashTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -92,22 +106,34 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     ref.read(sessionModeProvider.notifier).state = null;
   }
 
-
   Future<void> _saveAll() async {
+    setState(() => _saveError = null);
     try {
       await ref.read(schoolProvider.notifier).saveAll();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Saved successfully!')),
-        );
+        setState(() => _showSavedFlash = true);
+        _savedFlashTimer?.cancel();
+        _savedFlashTimer = Timer(const Duration(milliseconds: 1600), () {
+          if (mounted) setState(() => _showSavedFlash = false);
+        });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $e')),
-        );
+        setState(() => _saveError =
+            "Couldn't save — check your connection.");
       }
     }
+  }
+
+  SavePillState _savePillState(SchoolState state) {
+    if (state.isSaving) return SavePillState.saving;
+    if (_saveError != null && state.hasUnsavedChanges) return SavePillState.error;
+    if (state.hasUnsavedChanges) return SavePillState.unsaved;
+    if (_showSavedFlash) return SavePillState.saved;
+    // Keep the pill on screen (in its resting state) while the tour runs so
+    // the "Save Your Work" step has something to spotlight.
+    if (_showTour) return SavePillState.saved;
+    return SavePillState.hidden;
   }
 
   void _showSaveAsTemplate() {
@@ -151,9 +177,6 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                 ref.read(schoolProvider.notifier).updateTemplates(
                     [...schoolState.templates, newTemplate]);
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Template saved!')),
-                );
               }
             },
             child: const Text('Save'),
@@ -209,254 +232,157 @@ class _AdminShellState extends ConsumerState<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final schoolState = ref.watch(schoolProvider);
+    final isNarrow =
+        MediaQuery.of(context).size.width < kAdminNarrowBreakpoint;
 
     return schoolState.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(
-        body: Center(child: Text('Error: $e')),
-      ),
+      loading: () => const Scaffold(body: AdminSkeleton()),
+      error: (e, _) => Scaffold(body: _ErrorState(detail: '$e')),
       data: (state) {
         if (state == null) {
-          return const Scaffold(
-            body: Center(child: Text('No data')),
-          );
+          return const Scaffold(body: AdminSkeleton());
         }
 
         final theme = getActiveTheme(state.currentTheme, state.customThemes);
+        final canSave = !state.isFreeMode && !state.isSessionOnlyMode;
 
         return Scaffold(
           body: Stack(
             children: [
               Column(
-            children: [
-              // Toolbar
-              Container(
-                color: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: SafeArea(
-                  bottom: false,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Centred title
-                      Column(
+                children: [
+                  isNarrow
+                      ? _buildNarrowToolbar(state)
+                      : _buildWideToolbar(state),
+
+                  // Free tier banner
+                  if (state.isFreeMode)
+                    Container(
+                      key: _keySaveButton, // Tour step 5 target (free variant)
+                      color: AppColors.brandPrimaryBg,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.x4, vertical: 10),
+                      child: Row(
                         children: [
-                          const Text(
-                            'Timeline Editor',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.brandText,
-                            ),
-                          ),
-                          Text(
-                            '${state.school.schoolName} - ${state.school.className}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.brandTextMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      // Left + right buttons
-                      Row(
-                        children: [
-                          // Left buttons
-                          if (!state.isFreeMode && !state.isSessionOnlyMode) ...[
-                            ElevatedButton.icon(
-                              key: _keySaveButton,
-                              onPressed: state.hasUnsavedChanges && !state.isSaving
-                                  ? _saveAll
-                                  : null,
-                              icon: const Icon(LucideIcons.save, size: 18),
-                              label: Text(state.isSaving
-                                  ? 'Saving...'
-                                  : state.hasUnsavedChanges
-                                      ? 'Save Changes'
-                                      : 'Saved'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: state.hasUnsavedChanges
-                                    ? AppColors.brandAccent
-                                    : Colors.grey.shade200,
-                                foregroundColor: state.hasUnsavedChanges
-                                    ? AppColors.brandPrimaryDark
-                                    : Colors.grey,
+                          const Icon(LucideIcons.sparkles,
+                              color: AppColors.brandPrimary, size: 18),
+                          const SizedBox(width: AppSpace.x2),
+                          const Expanded(
+                            child: Text(
+                              'Free plan — 5 tasks, preset themes only, no saving. Upgrade for full features!',
+                              style: TextStyle(
+                                color: AppColors.brandPrimary,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                          ],
-                          ElevatedButton.icon(
-                            key: _keyDisplaySettings,
-                            onPressed: _showDisplaySettings,
-                            icon: const Icon(LucideIcons.monitor, size: 18),
-                            label: const Text('Display Settings'),
                           ),
-                          const SizedBox(width: 8),
-                          ElevatedButton.icon(
-                            key: _keyChangeTheme,
-                            onPressed: _showThemeChooser,
-                            icon: const Icon(LucideIcons.palette, size: 18),
-                            label: const Text('Change Theme'),
-                          ),
-                          const Spacer(),
-                          // Right buttons
-                          OutlinedButton.icon(
-                            onPressed: _showUserSettings,
-                            icon: const Icon(LucideIcons.settings, size: 18),
-                            label: const Text('User Settings'),
-                          ),
-                          const SizedBox(width: 8),
-                          OutlinedButton.icon(
-                            key: _keyExitAdmin,
-                            onPressed: _exitAdmin,
-                            icon: const Icon(LucideIcons.arrowLeft, size: 18),
-                            label: const Text('Exit Admin'),
+                          OutlinedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const PaywallScreen(),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.brandPrimary,
+                              side: const BorderSide(
+                                  color: AppColors.brandPrimary),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpace.x4),
+                            ),
+                            child: const Text('Upgrade'),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
 
-              // Free tier banner
-              if (state.isFreeMode)
-                Container(
-                  key: _keySaveButton, // Reuse key for tour step 6 (free variant)
-                  color: AppColors.brandPrimaryBg,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
-                  child: Row(
-                    children: [
-                      const Icon(LucideIcons.sparkles,
-                          color: AppColors.brandPrimary, size: 18),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Free plan — 5 tasks, preset themes only, no saving. Upgrade for full features!',
-                          style: TextStyle(
-                            color: AppColors.brandPrimary,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      OutlinedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const PaywallScreen(),
+                  // Session-only mode banner (staff)
+                  if (state.isSessionOnlyMode)
+                    Container(
+                      color: AppColors.brandPrimaryBg,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.x4, vertical: 10),
+                      child: const Row(
+                        children: [
+                          Icon(LucideIcons.info,
+                              color: AppColors.brandPrimaryDark, size: 18),
+                          SizedBox(width: AppSpace.x2),
+                          Expanded(
+                            child: Text(
+                              'Session-only mode — changes are temporary and will not be saved.',
+                              style: TextStyle(
+                                color: AppColors.brandPrimaryDark,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
                             ),
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.brandPrimary,
-                          side: const BorderSide(color: AppColors.brandPrimary),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                        ),
-                        child: const Text('Upgrade'),
-                      ),
-                    ],
-                  ),
-                ),
-
-              // Session-only mode banner (staff)
-              if (state.isSessionOnlyMode)
-                Container(
-                  color: Colors.blue.shade50,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline,
-                          color: Colors.blue.shade700, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Session-only mode — changes are temporary and will not be saved.',
-                          style: TextStyle(
-                            color: Colors.blue.shade700,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 13,
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
 
-              // Unsaved changes banner
-              if (state.hasUnsavedChanges && !state.isFreeMode && !state.isSessionOnlyMode)
-                Container(
-                  color: Colors.amber.shade50,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 12),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.warning_amber,
-                          color: Colors.amber, size: 20),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'You have unsaved changes. Click "Save Changes" to save.',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
+                  // Main content
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const ClampingScrollPhysics(),
+                      // Extra bottom padding keeps content clear of the pill
+                      padding: const EdgeInsets.fromLTRB(
+                          AppSpace.x4, AppSpace.x4, AppSpace.x4, 96),
+                      child: Column(
+                        children: [
+                          // Weekly Schedule (paid + teacher only)
+                          if (canSave) ...[
+                            TemplateManager(
+                              templates: state.templates,
+                              weeklySchedule: state.weeklySchedule,
+                            ),
+                            const SizedBox(height: AppSpace.x4),
+                          ],
+                          // Task Editor
+                          TimelineEditor(
+                            timeline: state.timeline,
+                            displaySettings: state.displaySettings,
+                            theme: theme,
+                            currentTaskIndex: _currentTaskIndex,
+                            elapsedInTask: _elapsedInTask,
+                            tourKeyEditor: _keyTaskEditor,
+                            tourKeyAddTask: _keyAddTask,
+                            onSaveAsTemplate:
+                                canSave ? _showSaveAsTemplate : null,
+                          ),
+                        ],
                       ),
-                      ElevatedButton(
-                        onPressed: state.isSaving ? null : _saveAll,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.brandAccent,
-                          foregroundColor: AppColors.brandPrimaryDark,
-                        ),
-                        child: Text(
-                            state.isSaving ? 'Saving...' : 'Save Now'),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-
-              // Main content
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      // Weekly Schedule (paid + teacher only)
-                      if (!state.isFreeMode && !state.isSessionOnlyMode) ...[
-                        TemplateManager(
-                          templates: state.templates,
-                          weeklySchedule: state.weeklySchedule,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      // Task Editor
-                      TimelineEditor(
-                        timeline: state.timeline,
-                        displaySettings: state.displaySettings,
-                        theme: theme,
-                        currentTaskIndex: _currentTaskIndex,
-                        elapsedInTask: _elapsedInTask,
-                        tourKeyEditor: _keyTaskEditor,
-                        tourKeyAddTask: _keyAddTask,
-                        onSaveAsTemplate: (state.isFreeMode || state.isSessionOnlyMode) ? null : _showSaveAsTemplate,
-                      ),
-                    ],
-                  ),
-                ),
+                ],
               ),
-            ],
-          ),
+
+              // Floating save pill — the single save affordance
+              if (canSave)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: AppSpace.x6,
+                  child: Center(
+                    child: Container(
+                      key: _keySaveButton,
+                      child: SavePill(
+                        state: _savePillState(state),
+                        errorMessage: _saveError,
+                        onSave: _saveAll,
+                      ),
+                    ),
+                  ),
+                ),
 
               // Onboarding tour overlay
               if (_showTour)
                 OnboardingTourOverlay(
-                  steps: _buildTourSteps(state.isFreeMode, state.isSessionOnlyMode),
+                  steps: _buildTourSteps(state.isFreeMode, isNarrow),
                   onComplete: () => setState(() => _showTour = false),
                 ),
             ],
@@ -466,7 +392,191 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     );
   }
 
-  List<TourStep> _buildTourSteps(bool isFreeMode, [bool isSessionOnly = false]) {
+  /// Wide (≥760px) toolbar: title on the left, actions on the right.
+  /// Actions wrap instead of overflowing at in-between widths.
+  Widget _buildWideToolbar(SchoolState state) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.x4, vertical: AppSpace.x2),
+      child: SafeArea(
+        bottom: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Timeline Editor',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.brandText,
+                    ),
+                  ),
+                  Text(
+                    '${state.school.schoolName} · ${state.school.className}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.brandTextMuted,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Wrap(
+              spacing: AppSpace.x2,
+              runSpacing: AppSpace.x2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ElevatedButton.icon(
+                  key: _keyDisplaySettings,
+                  onPressed: _showDisplaySettings,
+                  icon: const Icon(LucideIcons.monitor, size: 18),
+                  label: const Text('Display Settings'),
+                ),
+                ElevatedButton.icon(
+                  key: _keyChangeTheme,
+                  onPressed: _showThemeChooser,
+                  icon: const Icon(LucideIcons.palette, size: 18),
+                  label: const Text('Change Theme'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _showUserSettings,
+                  icon: const Icon(LucideIcons.settings, size: 18),
+                  label: const Text('User Settings'),
+                ),
+                OutlinedButton.icon(
+                  key: _keyExitAdmin,
+                  onPressed: _exitAdmin,
+                  icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                  label: const Text('Exit Admin'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Narrow (<760px) toolbar: title plus a single overflow menu with
+  /// thumb-sized entries — the old six-button row collided on phones.
+  Widget _buildNarrowToolbar(SchoolState state) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.only(left: AppSpace.x4, right: AppSpace.x1),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Timeline Editor',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brandText,
+                      ),
+                    ),
+                    Text(
+                      '${state.school.schoolName} · ${state.school.className}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.brandTextMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                key: _keyOverflowMenu,
+                icon: const Icon(LucideIcons.moreVertical,
+                    color: AppColors.brandText),
+                tooltip: 'Menu',
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'display':
+                      _showDisplaySettings();
+                    case 'theme':
+                      _showThemeChooser();
+                    case 'settings':
+                      _showUserSettings();
+                    case 'exit':
+                      _exitAdmin();
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    value: 'display',
+                    height: 48,
+                    child: Row(children: [
+                      Icon(LucideIcons.monitor,
+                          size: 18, color: AppColors.brandTextMuted),
+                      SizedBox(width: AppSpace.x3),
+                      Text('Display Settings'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'theme',
+                    height: 48,
+                    child: Row(children: [
+                      Icon(LucideIcons.palette,
+                          size: 18, color: AppColors.brandTextMuted),
+                      SizedBox(width: AppSpace.x3),
+                      Text('Change Theme'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'settings',
+                    height: 48,
+                    child: Row(children: [
+                      Icon(LucideIcons.settings,
+                          size: 18, color: AppColors.brandTextMuted),
+                      SizedBox(width: AppSpace.x3),
+                      Text('User Settings'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'exit',
+                    height: 48,
+                    child: Row(children: [
+                      Icon(LucideIcons.arrowLeft,
+                          size: 18, color: AppColors.brandTextMuted),
+                      SizedBox(width: AppSpace.x3),
+                      Text('Exit Admin'),
+                    ]),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<TourStep> _buildTourSteps(bool isFreeMode, bool isNarrow) {
+    // On phones the Display Settings / Change Theme buttons live inside the
+    // overflow menu, so both of those steps spotlight the menu button.
+    final displayKey = isNarrow ? _keyOverflowMenu : _keyDisplaySettings;
+    final themeKey = isNarrow ? _keyOverflowMenu : _keyChangeTheme;
+    final exitKey = isNarrow ? _keyOverflowMenu : _keyExitAdmin;
+
     return [
       TourStep(
         targetKey: _keyTaskEditor,
@@ -484,15 +594,16 @@ class _AdminShellState extends ConsumerState<AdminShell> {
             'icon, and a duration. Tap an existing task card to edit its details.',
       ),
       TourStep(
-        targetKey: _keyDisplaySettings,
+        targetKey: displayKey,
         title: 'Display Settings',
         description:
             'Configure how your timeline appears on screen. Choose between '
             'horizontal, multi-row, or auto-pan layouts. Set up banners, '
-            'clock display, and screen resolution.',
+            'clock display, and screen resolution.'
+            '${isNarrow ? ' You\'ll find it in this menu.' : ''}',
       ),
       TourStep(
-        targetKey: _keyChangeTheme,
+        targetKey: themeKey,
         title: 'Visual Themes',
         description:
             'Select a visual theme for your classroom display. '
@@ -505,12 +616,12 @@ class _AdminShellState extends ConsumerState<AdminShell> {
             ? 'You are on the free plan. Changes are stored in your browser '
               'for this session. Upgrade to save your schedules, sync across '
               'devices, and access all features.'
-            : 'Save your changes to sync them across all connected displays '
-              'in real time. Any device logged into your classroom will '
-              'update automatically.',
+            : 'When you make changes, this button appears — tap it to sync '
+              'them to all connected displays. Any device logged into your '
+              'classroom will update automatically.',
       ),
       TourStep(
-        targetKey: _keyExitAdmin,
+        targetKey: exitKey,
         title: 'View Your Display',
         description:
             'When your schedule is ready, exit the admin panel to see the '
@@ -518,5 +629,70 @@ class _AdminShellState extends ConsumerState<AdminShell> {
             'and select Display Mode to show the timeline.',
       ),
     ];
+  }
+}
+
+/// Friendly full-screen error with a retry — replaces the raw `Error: $e`.
+class _ErrorState extends ConsumerWidget {
+  final String detail;
+
+  const _ErrorState({required this.detail});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.x8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpace.x4),
+                decoration: const BoxDecoration(
+                  color: AppColors.brandPrimaryBg,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(LucideIcons.cloudOff,
+                    size: 40, color: AppColors.brandPrimary),
+              ),
+              const SizedBox(height: AppSpace.x6),
+              const Text(
+                "We couldn't load your classroom",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.brandText,
+                ),
+              ),
+              const SizedBox(height: AppSpace.x2),
+              const Text(
+                'Check your internet connection and try again. '
+                'Your saved schedule is safe.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.brandTextMuted),
+              ),
+              const SizedBox(height: AppSpace.x6),
+              ElevatedButton.icon(
+                onPressed: () => ref.invalidate(schoolProvider),
+                icon: const Icon(LucideIcons.refreshCw, size: 18),
+                label: const Text('Try again'),
+              ),
+              const SizedBox(height: AppSpace.x4),
+              Text(
+                detail,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 11, color: AppColors.brandTextMuted),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
