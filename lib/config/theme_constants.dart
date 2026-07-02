@@ -20,7 +20,15 @@ class AppColors {
   static const Color brandBgSubtle = Color(0xFFFAF8F5); // cream
   static const Color brandPrimaryBg = Color(0xFFF0FAF9); // teal-faint
   static const Color brandPrimaryMid = Color(0xFFC8E9E7); // teal-mid
+  // Deep ink-teal grounds — hero/band surfaces shared with the website.
+  static const Color brandInk = Color(0xFF0B2B29);
+  static const Color brandInk2 = Color(0xFF10332F);
 }
+
+/// The brand headline face. Body/UI text uses DM Sans via the app theme;
+/// reach for this only on headings and the wordmark (never display content —
+/// the classroom display keeps its Twinkl faces).
+const String kSerifFont = 'Lora';
 
 /// Below this width admin surfaces switch to their phone layouts
 /// (collapsed toolbar, vertical schedule builder).
@@ -56,6 +64,37 @@ class AppTheme {
       brightness: Brightness.light,
       fontFamily: 'DMSans',
       scaffoldBackgroundColor: AppColors.brandBgSubtle,
+      // Headings render in the brand serif; sizes come from the default
+      // typography (TextTheme entries merge onto it).
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w700),
+        displayMedium: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w700),
+        displaySmall: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w600),
+        headlineLarge: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w700),
+        headlineMedium: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w600),
+        headlineSmall: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w600),
+        titleLarge: TextStyle(fontFamily: kSerifFont, fontWeight: FontWeight.w600),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sheet),
+        ),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: const TextStyle(
+          fontFamily: kSerifFont,
+          fontWeight: FontWeight.w600,
+          fontSize: 20,
+          color: AppColors.brandText,
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         foregroundColor: AppColors.brandText,

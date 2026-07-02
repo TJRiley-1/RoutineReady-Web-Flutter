@@ -75,9 +75,10 @@ class TaskCard extends StatelessWidget {
           BoxShadow(
             color: isCurrent
                 ? parseHexColor(theme.currentGlowColor).withValues(alpha: 0.4)
-                : Colors.black.withValues(alpha: 0.1),
-            blurRadius: isCurrent ? 30 : 8,
+                : Colors.black.withValues(alpha: 0.08),
+            blurRadius: isCurrent ? 30 : 14,
             spreadRadius: isCurrent ? 2 : 0,
+            offset: isCurrent ? Offset.zero : const Offset(0, 4),
           ),
         ],
       ),
@@ -112,10 +113,20 @@ class TaskCard extends StatelessWidget {
                   const SizedBox(height: 8),
                 ] else ...[
                   if (iconData != null) ...[
-                    Icon(
-                      iconData,
-                      size: iconSize,
-                      color: parseHexColor(theme.cardBorderColor),
+                    // Icon sits in a soft tinted medallion so it reads as a
+                    // picture-symbol from a distance, not a stray glyph.
+                    Container(
+                      padding: EdgeInsets.all(iconSize * 0.18),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: parseHexColor(theme.cardBorderColor)
+                            .withValues(alpha: 0.12),
+                      ),
+                      child: Icon(
+                        iconData,
+                        size: iconSize * 0.8,
+                        color: parseHexColor(theme.cardBorderColor),
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -130,13 +141,21 @@ class TaskCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                 ],
-                Text(
-                  '${task.duration} min',
-                  style: TextStyle(
-                    fontSize: durationFontSize,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF5F6E6C),
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0x121C2B2A),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${task.duration} min',
+                    style: TextStyle(
+                      fontSize: durationFontSize,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF3E4C4A),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],

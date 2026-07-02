@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme_constants.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/common/brand_logo.dart';
+import '../../widgets/common/brand_split_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -93,25 +93,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const BrandLockup(markSize: 64, fontSize: 32),
-                const SizedBox(height: 8),
-                const Text(
-                  'Visual Classroom Schedules',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.brandTextMuted,
-                  ),
-                ),
-                const SizedBox(height: 32),
+    return BrandSplitScaffold(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Sign in to your classroom',
+            style: TextStyle(
+              fontFamily: kSerifFont,
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
+              color: AppColors.brandText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Use the email your school account was set up with.',
+            style: TextStyle(
+              fontSize: 15,
+              color: AppColors.brandTextMuted,
+            ),
+          ),
+          const SizedBox(height: 32),
 
                 // Email + password fields, grouped so the browser/password
                 // manager offers to save and one-tap autofill them.
@@ -193,24 +196,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
 
-                TextButton(
-                  onPressed: _isLoading ? null : _forgotPassword,
-                  child: const Text('Forgot password?'),
+                Center(
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _forgotPassword,
+                    child: const Text('Forgot password?'),
+                  ),
                 ),
 
                 const SizedBox(height: 8),
-                Text(
-                  'Contact your school to get an account.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
+                const Center(
+                  child: Text(
+                    'Contact your school to get an account.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.brandTextMuted,
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -76,11 +76,20 @@ class BannerBar extends StatelessWidget {
             ),
           if (showClock) ...[
             if (imageUrl != null) const SizedBox(width: 32),
-            const ClockWidget(
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: const ClockWidget(
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ],

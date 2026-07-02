@@ -96,8 +96,9 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
               Text(
                 'Live Display Preview - ${displaySettings.width}x${displaySettings.height} at ${displaySettings.scale}%',
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: kSerifFont,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.brandText,
                 ),
               ),
@@ -140,8 +141,9 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
                           const Text(
                             'Edit Tasks',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                              fontFamily: kSerifFont,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.brandText,
                             ),
                           ),
@@ -515,8 +517,9 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
           const Text(
             'Plan your first day',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontFamily: kSerifFont,
+              fontSize: 21,
+              fontWeight: FontWeight.w600,
               color: AppColors.brandText,
             ),
           ),
@@ -618,8 +621,9 @@ class _TimelineEditorState extends ConsumerState<TimelineEditor> {
             const Text(
               'Edit Tasks',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontFamily: kSerifFont,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
                 color: AppColors.brandText,
               ),
             ),
@@ -1026,14 +1030,29 @@ class _TaskEditCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: AppColors.brandBorder, width: 2),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.brandBorder, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (iconData != null)
-            Icon(iconData, size: 48, color: AppColors.brandPrimary),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(
+                color: AppColors.brandPrimaryBg,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(iconData, size: 28, color: AppColors.brandPrimary),
+            ),
           const SizedBox(height: 8),
           Text(
             task.content,
@@ -1073,25 +1092,31 @@ class _TaskEditCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          // Edit/Delete buttons
+          // Edit/Delete buttons — quiet outlines; colour arrives on intent
           Row(
             children: [
               Expanded(
-                child: ElevatedButton(
+                child: OutlinedButton(
                   onPressed: onEdit,
-                  style: ElevatedButton.styleFrom(
+                  style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.all(8),
+                    minimumSize: const Size(0, 38),
+                    foregroundColor: AppColors.brandPrimaryDark,
                   ),
                   child: const Icon(LucideIcons.edit2, size: 16),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ElevatedButton(
+                child: OutlinedButton(
                   onPressed: onDelete,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandError,
+                  style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.all(8),
+                    minimumSize: const Size(0, 38),
+                    foregroundColor: AppColors.brandError,
+                    side: BorderSide(
+                      color: AppColors.brandError.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: const Icon(LucideIcons.trash2, size: 16),
                 ),

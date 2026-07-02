@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../config/theme_constants.dart';
 
-/// The brand mark: a teal rounded square holding a white clock — "knowing
-/// what comes next". Mirrors brand/logo-mark.svg so the app matches the
-/// website and email lockups (replaces the old ✅ emoji stand-in).
+/// The brand mark: a rounded square holding a clock — "knowing what comes
+/// next". Mirrors brand/logo-mark.svg. On light grounds it's teal with a
+/// white clock; set [onDark] for ink-teal surfaces (white square, teal clock).
 class BrandLogo extends StatelessWidget {
   final double size;
+  final bool onDark;
 
-  const BrandLogo({super.key, this.size = 48});
+  const BrandLogo({super.key, this.size = 48, this.onDark = false});
 
   @override
   Widget build(BuildContext context) {
@@ -16,29 +17,41 @@ class BrandLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.brandPrimary,
+        color: onDark ? Colors.white : AppColors.brandPrimary,
         borderRadius: BorderRadius.circular(size * 0.25),
+        boxShadow: onDark
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: Icon(
         LucideIcons.clock,
-        color: Colors.white,
+        color: onDark ? AppColors.brandPrimary : Colors.white,
         size: size * 0.56,
       ),
     );
   }
 }
 
-/// The full lockup: mark plus the two-tone "Routine Ready" wordmark.
+/// The full lockup: mark plus the two-tone "Routine Ready" wordmark set in
+/// the brand serif.
 class BrandLockup extends StatelessWidget {
   final double markSize;
   final double fontSize;
   final Axis direction;
+  final bool onDark;
 
   const BrandLockup({
     super.key,
     this.markSize = 56,
     this.fontSize = 28,
     this.direction = Axis.vertical,
+    this.onDark = false,
   });
 
   @override
@@ -46,19 +59,26 @@ class BrandLockup extends StatelessWidget {
     final wordmark = Text.rich(
       TextSpan(
         children: [
-          const TextSpan(
+          TextSpan(
             text: 'Routine ',
-            style: TextStyle(color: AppColors.brandText),
+            style: TextStyle(
+              color: onDark ? Colors.white : AppColors.brandText,
+            ),
           ),
           TextSpan(
             text: 'Ready',
-            style: const TextStyle(color: AppColors.brandPrimary),
+            style: TextStyle(
+              color: onDark
+                  ? AppColors.brandPrimaryMid
+                  : AppColors.brandPrimary,
+            ),
           ),
         ],
       ),
       style: TextStyle(
+        fontFamily: kSerifFont,
         fontSize: fontSize,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         letterSpacing: -0.5,
       ),
     );
@@ -67,7 +87,7 @@ class BrandLockup extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BrandLogo(size: markSize),
+          BrandLogo(size: markSize, onDark: onDark),
           const SizedBox(width: AppSpace.x3),
           wordmark,
         ],
@@ -76,7 +96,7 @@ class BrandLockup extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrandLogo(size: markSize),
+        BrandLogo(size: markSize, onDark: onDark),
         const SizedBox(height: AppSpace.x4),
         wordmark,
       ],

@@ -388,13 +388,30 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     );
   }
 
-  /// Wide (≥760px) toolbar: title on the left, actions on the right.
-  /// Actions wrap instead of overflowing at in-between widths.
+  /// Chip style for actions living on the ink-teal header band.
+  static ButtonStyle get _bandChipStyle => ElevatedButton.styleFrom(
+        backgroundColor: Colors.white.withValues(alpha: 0.13),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.x4, vertical: AppSpace.x3),
+      );
+
+  static const _bandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.brandInk2, AppColors.brandPrimaryDark],
+  );
+
+  /// Wide (≥760px) header band: classroom name in the brand serif on deep
+  /// teal, actions as translucent chips that wrap instead of overflowing.
   Widget _buildWideToolbar(SchoolState state) {
     return Container(
-      color: Colors.white,
+      decoration: const BoxDecoration(gradient: _bandGradient),
       padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.x4, vertical: AppSpace.x2),
+          horizontal: AppSpace.x6, vertical: AppSpace.x4),
       child: SafeArea(
         bottom: false,
         child: Row(
@@ -403,19 +420,23 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Timeline Editor',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brandText,
-                    ),
-                  ),
                   Text(
-                    '${state.school.schoolName} · ${state.school.className}',
+                    state.school.className,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.brandTextMuted,
+                      fontFamily: kSerifFont,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${state.school.schoolName} · Timeline editor',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.white.withValues(alpha: 0.65),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -431,24 +452,28 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                 ElevatedButton.icon(
                   key: _keyDisplaySettings,
                   onPressed: _showDisplaySettings,
-                  icon: const Icon(LucideIcons.monitor, size: 18),
+                  style: _bandChipStyle,
+                  icon: const Icon(LucideIcons.monitor, size: 17),
                   label: const Text('Display Settings'),
                 ),
                 ElevatedButton.icon(
                   key: _keyChangeTheme,
                   onPressed: _showThemeChooser,
-                  icon: const Icon(LucideIcons.palette, size: 18),
+                  style: _bandChipStyle,
+                  icon: const Icon(LucideIcons.palette, size: 17),
                   label: const Text('Change Theme'),
                 ),
-                OutlinedButton.icon(
+                ElevatedButton.icon(
                   onPressed: _showUserSettings,
-                  icon: const Icon(LucideIcons.settings, size: 18),
+                  style: _bandChipStyle,
+                  icon: const Icon(LucideIcons.settings, size: 17),
                   label: const Text('User Settings'),
                 ),
-                OutlinedButton.icon(
+                ElevatedButton.icon(
                   key: _keyExitAdmin,
                   onPressed: _exitAdmin,
-                  icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                  style: _bandChipStyle,
+                  icon: const Icon(LucideIcons.arrowLeft, size: 17),
                   label: const Text('Exit Admin'),
                 ),
               ],
@@ -459,16 +484,16 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     );
   }
 
-  /// Narrow (<760px) toolbar: title plus a single overflow menu with
+  /// Narrow (<760px) header band: title plus a single overflow menu with
   /// thumb-sized entries — the old six-button row collided on phones.
   Widget _buildNarrowToolbar(SchoolState state) {
     return Container(
-      color: Colors.white,
+      decoration: const BoxDecoration(gradient: _bandGradient),
       padding: const EdgeInsets.only(left: AppSpace.x4, right: AppSpace.x1),
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 56,
+          height: 60,
           child: Row(
             children: [
               Expanded(
@@ -476,19 +501,22 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Timeline Editor',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandText,
+                    Text(
+                      state.school.className,
+                      style: const TextStyle(
+                        fontFamily: kSerifFont,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${state.school.schoolName} · ${state.school.className}',
-                      style: const TextStyle(
+                      '${state.school.schoolName} · Timeline editor',
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.brandTextMuted,
+                        color: Colors.white.withValues(alpha: 0.65),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -499,7 +527,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               PopupMenuButton<String>(
                 key: _keyOverflowMenu,
                 icon: const Icon(LucideIcons.moreVertical,
-                    color: AppColors.brandText),
+                    color: Colors.white),
                 tooltip: 'Menu',
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.card),
