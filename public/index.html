@@ -27,7 +27,6 @@
     </a>
     <ul class="nav-links" id="nav-links">
       <li><a href="#how-it-works">How it works</a></li>
-      <li><a href="#quotes">Schools</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -477,11 +476,7 @@ sanityClient.fetch(QUERY).then((c) => {
 
   if (c.meta?.title) document.title = c.meta.title
 
-  // Nav
-  if (c.nav?.links) {
-    const ul = document.getElementById('nav-links')
-    ul.innerHTML = c.nav.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')
-  }
+  // Nav (links render later, once section visibility is decided)
   if (c.nav?.signInText) document.getElementById('nav-signin-btn').textContent = c.nav.signInText
   if (c.nav?.freeTrialText) document.getElementById('nav-trial-btn').textContent = c.nav.freeTrialText
 
@@ -534,6 +529,17 @@ sanityClient.fetch(QUERY).then((c) => {
       renderLogos(c.logos.items)
       showSection('logos')
     }
+  }
+
+  // Nav links — rendered after the quotes/logos visibility decisions so links
+  // pointing at hidden sections (e.g. Schools → #quotes) are skipped. They
+  // reappear automatically once the section gets real content.
+  if (c.nav?.links) {
+    const ul = document.getElementById('nav-links')
+    ul.innerHTML = c.nav.links.filter((l) => {
+      const target = l.href?.startsWith('#') ? document.getElementById(l.href.slice(1)) : null
+      return !(target && target.hidden)
+    }).map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')
   }
 
   // How it works
