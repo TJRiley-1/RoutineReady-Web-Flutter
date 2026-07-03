@@ -431,7 +431,7 @@ function renderPricing(plans) {
           </div>
         `).join('')}
       </div>
-      <button class="pricing-cta ${plan.ctaStyle === 'solid' ? 'solid' : 'outline'}" onclick="${plan.ctaStyle === 'solid' ? "document.getElementById('contact').scrollIntoView({behavior:window.__rrScroll||'smooth'})" : "location.href='/app?mode=signup'"}">${esc(plan.ctaText)}</button>
+      <button class="pricing-cta ${plan.ctaStyle === 'solid' ? 'solid' : 'outline'}" onclick="${plan.ctaStyle === 'solid' ? "document.getElementById('contact').scrollIntoView({behavior:window.__rrScroll||'smooth'})" : '__rrRequestTrial()'}">${esc(plan.ctaText)}</button>
       ${plan.note ? `<p class="pricing-note">${esc(plan.note)}</p>` : ''}
     </div>
   `).join('')
@@ -703,6 +703,20 @@ document.getElementById('nav-signin-btn').addEventListener('click', () => {
   document.getElementById('login-card').scrollIntoView({ behavior: scrollBehavior })
 })
 
+// ── Trial requests route to the contact form: there is no self-serve
+//    signup yet (the app has no signup screen — accounts are provisioned
+//    manually), so pre-fill a trial request instead of dead-ending at the
+//    app's sign-in wall. Exposed on window for the pricing card's inline
+//    onclick, which runs outside this module's scope. ──
+function requestTrial() {
+  const msg = document.querySelector('#contact-form textarea[name="message"]')
+  if (msg && !msg.value.trim()) {
+    msg.value = "Hi — I'd like to try Routine Ready free in my classroom. Please could you set me up with a trial?"
+  }
+  document.getElementById('contact').scrollIntoView({ behavior: window.__rrScroll || 'smooth' })
+}
+window.__rrRequestTrial = requestTrial
+
 // Mobile menu toggle
 const menuBtn = document.getElementById('nav-menu-btn')
 const navLinks = document.getElementById('nav-links')
@@ -717,13 +731,9 @@ navLinks.addEventListener('click', (e) => {
   }
 })
 
-document.getElementById('nav-trial-btn').addEventListener('click', () => {
-  location.href = '/app?mode=signup'
-})
+document.getElementById('nav-trial-btn').addEventListener('click', requestTrial)
 
-document.getElementById('free-trial-btn').addEventListener('click', () => {
-  location.href = '/app?mode=signup'
-})
+document.getElementById('free-trial-btn').addEventListener('click', requestTrial)
 </script>
 </body>
 </html>
