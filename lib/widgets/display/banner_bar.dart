@@ -3,31 +3,39 @@ import '../../models/display_settings.dart';
 import '../../models/theme_config.dart';
 import '../../utils/theme_utils.dart';
 import 'clock_widget.dart';
+import 'day_of_week_bar.dart';
 
-/// Wraps [child] with a live-clock banner above or below it, per
-/// [DisplaySettings.showClock] and [DisplaySettings.clockPosition]. When the
-/// clock is off, [child] is returned unchanged. Used by the horizontal and
-/// multi-row displays (auto-pan composes its own top/bottom banners directly).
+/// Wraps [child] with the top-of-display banners: the Monday–Friday day bar
+/// (always the very top, per [DisplaySettings.showDayBar]) and the live-clock
+/// banner above or below the schedule, per [DisplaySettings.showClock] and
+/// [DisplaySettings.clockPosition]. When both are off, [child] is returned
+/// unchanged. Used by the horizontal and multi-row displays (auto-pan composes
+/// its own top/bottom banners directly).
 Widget wrapWithClockBanner({
   required DisplaySettings settings,
   required ThemeConfig theme,
   required Widget child,
 }) {
-  if (!settings.showClock) return child;
+  if (!settings.showClock && !settings.showDayBar) return child;
 
   final isTop = settings.clockPosition != 'bottom';
-  final bar = BannerBar(
-    theme: theme,
-    height: isTop ? settings.topBannerHeight : settings.bottomBannerHeight,
-    showClock: true,
-    isTop: isTop,
-  );
+  final clockBar = settings.showClock
+      ? BannerBar(
+          theme: theme,
+          height:
+              isTop ? settings.topBannerHeight : settings.bottomBannerHeight,
+          showClock: true,
+          isTop: isTop,
+        )
+      : null;
 
   return Column(
     children: [
-      if (isTop) bar,
+      if (settings.showDayBar)
+        DayOfWeekBar(theme: theme, height: settings.dayBarHeight),
+      if (clockBar != null && isTop) clockBar,
       Expanded(child: child),
-      if (!isTop) bar,
+      if (clockBar != null && !isTop) clockBar,
     ],
   );
 }

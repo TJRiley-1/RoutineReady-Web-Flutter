@@ -487,6 +487,30 @@ class _DisplaySettingsModalState extends ConsumerState<DisplaySettingsModal> {
                           ),
                         ),
 
+                      // Day-of-week bar toggle
+                      SwitchListTile(
+                        title: const Text('Show Day of the Week'),
+                        subtitle: const Text(
+                          'Monday–Friday bar at the very top, with today highlighted',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        value: _settings.showDayBar,
+                        onChanged: (v) =>
+                            _update(_settings.copyWith(showDayBar: v)),
+                      ),
+                      if (_settings.showDayBar) ...[
+                        Text('Day Bar Height: ${_settings.dayBarHeight}px'),
+                        Slider(
+                          value: _settings.dayBarHeight.toDouble(),
+                          min: 40,
+                          max: 120,
+                          divisions: 20,
+                          onChanged: (v) => _update(
+                            _settings.copyWith(dayBarHeight: v.round()),
+                          ),
+                        ),
+                      ],
+
                       // Banner heights
                       Text('Top Banner Height: ${_settings.topBannerHeight}px'),
                       Slider(

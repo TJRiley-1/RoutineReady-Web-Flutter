@@ -7,6 +7,7 @@ import '../../models/end_card.dart';
 import '../../models/theme_config.dart';
 import '../../utils/theme_utils.dart';
 import '../../widgets/display/banner_bar.dart';
+import '../../widgets/display/day_of_week_bar.dart';
 import '../../widgets/display/transition_indicator.dart';
 
 class AutoPanDisplay extends StatefulWidget {
@@ -58,6 +59,12 @@ class _AutoPanDisplayState extends State<AutoPanDisplay> {
 
     return Column(
       children: [
+        if (widget.displaySettings.showDayBar)
+          DayOfWeekBar(
+            theme: widget.theme,
+            height: widget.displaySettings.dayBarHeight,
+          ),
+
         // Top Banner
         BannerBar(
           imageUrl: widget.displaySettings.topBannerImage,

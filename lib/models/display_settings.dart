@@ -16,6 +16,11 @@ class DisplaySettings {
   /// Where the live clock / banner sits relative to the schedule: 'top' or
   /// 'bottom'. Applies to every display mode. Per-template.
   final String clockPosition;
+
+  /// Monday–Friday strip at the very top of the display with today
+  /// highlighted. Independent of the clock banner. Per-template.
+  final bool showDayBar;
+  final int dayBarHeight;
   final int autoPanTileHeight;
   final String selectedSprite;
   final String selectedSurface;
@@ -43,6 +48,8 @@ class DisplaySettings {
     this.bottomBannerHeight = 48,
     this.showClock = false,
     this.clockPosition = 'top',
+    this.showDayBar = false,
+    this.dayBarHeight = 56,
     this.autoPanTileHeight = 60,
     this.selectedSprite = 'penguin',
     this.selectedSurface = 'ice',
@@ -68,6 +75,8 @@ class DisplaySettings {
       bottomBannerHeight: json['bottom_banner_height'] as int? ?? 48,
       showClock: json['show_clock'] as bool? ?? false,
       clockPosition: json['clock_position'] as String? ?? 'top',
+      showDayBar: json['show_day_bar'] as bool? ?? false,
+      dayBarHeight: json['day_bar_height'] as int? ?? 56,
       autoPanTileHeight: json['auto_pan_tile_height'] as int? ?? 60,
       selectedSprite: json['selected_sprite'] as String? ?? 'penguin',
       selectedSurface: json['selected_surface'] as String? ?? 'ice',
@@ -93,6 +102,8 @@ class DisplaySettings {
     'bottom_banner_height': bottomBannerHeight,
     'show_clock': showClock,
     'clock_position': clockPosition,
+    'show_day_bar': showDayBar,
+    'day_bar_height': dayBarHeight,
     'auto_pan_tile_height': autoPanTileHeight,
     'selected_sprite': selectedSprite,
     'selected_surface': selectedSurface,
@@ -141,6 +152,8 @@ class DisplaySettings {
     int? bottomBannerHeight,
     bool? showClock,
     String? clockPosition,
+    bool? showDayBar,
+    int? dayBarHeight,
     int? autoPanTileHeight,
     String? selectedSprite,
     String? selectedSurface,
@@ -164,6 +177,8 @@ class DisplaySettings {
       bottomBannerHeight: bottomBannerHeight ?? this.bottomBannerHeight,
       showClock: showClock ?? this.showClock,
       clockPosition: clockPosition ?? this.clockPosition,
+      showDayBar: showDayBar ?? this.showDayBar,
+      dayBarHeight: dayBarHeight ?? this.dayBarHeight,
       autoPanTileHeight: autoPanTileHeight ?? this.autoPanTileHeight,
       selectedSprite: selectedSprite ?? this.selectedSprite,
       selectedSurface: selectedSurface ?? this.selectedSurface,
