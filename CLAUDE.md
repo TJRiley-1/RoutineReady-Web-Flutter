@@ -10,7 +10,7 @@ Visual classroom routine display app for children — shows predictable daily sc
 |---|---|
 | Framework | Flutter 3.32.2 (Web, iOS, Android) |
 | State management | Riverpod (flutter_riverpod) |
-| Backend | Supabase (PostgreSQL + Auth + Realtime + Storage) |
+| Backend | Supabase (PostgreSQL + Auth + Storage) |
 | Hosting | Vercel (web build + landing page) |
 | Payments | RevenueCat (App Store/Play Store) + Stripe (schools/web) |
 
@@ -23,13 +23,13 @@ Visual classroom routine display app for children — shows predictable daily sc
 lib/
   config/       — Supabase URL + anon key, theme constants
   models/       — Data classes with fromJson/toJson
-  providers/    — Riverpod providers (auth, school data, realtime, sessions)
+  providers/    — Riverpod providers (auth, school data, polling sync, offline cache, sessions)
   screens/      — Auth, display modes, admin panel, mode select
   widgets/      — Shared display and admin components
   utils/        — Time calculations, theme helpers
   data/         — Preset themes, icons, transitions, defaults
 public/         — Landing page HTML/CSS (served at root, separate from Flutter)
-assets/fonts/   — Twinkl handwriting fonts (3 families, 5 weights each)
+assets/fonts/   — Twinkl handwriting fonts (3 families, 5 weights each), plus DM Sans and Lora
 ```
 
 ## Commands
@@ -75,8 +75,8 @@ flutter test
 
 - **Project:** zbazllzzhiugpyzalntv.supabase.co
 - **Auth:** Email/password via Supabase Auth
-- **Realtime:** Subscriptions on `active_timeline`, `display_settings`, `custom_themes`
-- **Critical:** RLS policies must be added to all tables before production launch
+- **Sync:** Displays poll Supabase on a timer (`lib/providers/polling_provider.dart`); there are no realtime subscriptions
+- **RLS:** The migrations enable RLS on every table. Any new table must get RLS policies in its migration
 
 ## Fonts
 
@@ -89,7 +89,7 @@ Three Twinkl handwriting font families bundled in `assets/fonts/`:
 
 - **Display hardware:** Wall-mounted ultra-wide stretch panel sourced from Chinese factories. Physical size target: 900-1200mm wide x 200-350mm high (aspect ratios roughly 2.6:1 to 6:1). Resolution TBD pending factory confirmation — will be non-standard ultra-wide.
 - **Installation:** Tim installs all hardware personally. Schools never configure hardware themselves.
-- **Delivery is web + Android only.** RoutineReady is accessed *only* through a web browser or the native Flutter Android app. (The earlier Raspberry Pi kiosk route has been dropped and is no longer part of the project.)
+- **Delivery is web + Android only.** RoutineReady is accessed *only* through a web browser or the native Flutter Android app. (Dedicated display hardware, such as a Pi or N100 browser kiosk, is undecided and not being worked on.)
   - **Built-in Android panel (preferred where available):** Display with built-in Android, GMS-certified. School/Tim installs the native Flutter Android app. The +$50 Android option from factory.
   - **Browser route:** The display panel shows the Flutter web build (hosted on Vercel) in a full-screen browser. Used where a built-in Android panel isn't available.
 - **Display is view-only.** Teachers manage schedules via their own laptop/phone on the web app. The physical display is mounted out of reach of children and cannot be touched.
@@ -99,7 +99,7 @@ Three Twinkl handwriting font families bundled in `assets/fonts/`:
 
 ## Testing
 
-No test suite exists yet. Priority areas for tests:
+Tests live in `test/` (`time_utils_test.dart`, `models_test.dart`, `day_of_week_bar_test.dart`); run `flutter test`. Areas still worth more tests:
 - `time_utils.dart` — task progress calculations
 - Display engine — rendering correctness
 - Auth flow — login/signup/session management
