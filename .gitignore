@@ -46,3 +46,7 @@ app.*.map.json
 .vercel
 .vercel-output
 supabase/.temp/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
